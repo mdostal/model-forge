@@ -1,0 +1,93 @@
+id: floor-plan-fusion
+epic: scan-clean-milestone-2
+title: Align cleaned Prado exterior with floor-plan-derived interior walls (pending floor plan input)
+status: blocked
+methodology: classic
+depends_on: [scan-clean]
+
+description: |
+  ROADMAP Milestone 4's first real slice: fuse scan-clean's cleaned Prado exterior shell with
+  interior walls derived from the house's actual floor plan, producing the "true miniature" the
+  user wants — an accurate scaled model combining the drone-derived exterior with floor-plan-
+  derived interior geometry. This is explicitly downstream of and separate from the generic
+  scan-clean tool (design-discussion §0/§2): scan-clean stays source-agnostic, this story is the
+  Prado-specific consumer. The floor plan file itself is a pending, user-provided input this story
+  is blocked on — research found a plausible candidate
+  (~/Downloads/Prado St Austin TX.dwg) but it is unconfirmed and unconverted; this story's first
+  real step is resolving that, not assuming it.
+
+acceptance_criteria:
+  - "Given the floor plan input is not yet confirmed, when this story is picked up, then its first step is confirming the real file with the user (or obtaining a fresh one) before any alignment code is written"
+  - "Given a confirmed floor plan file and scan-clean's cleaned Prado exterior STL, when fusion runs, then interior wall geometry is extruded to real-world scale and positioned/aligned under the exterior shell (matching docs/drone-to-model.md's stated approach: 'extrude walls to scale... align to the exterior shell')"
+  - "Given the DWG candidate file, when/if it's used, then its 2D-vs-3D nature is confirmed first (docs/property-voxel-pipeline-requirements.md flags this as unresolved) since a 2D floor plan needs footprint extrusion while a 3D model may not"
+  - "Given the fused result, when exported, then exterior and interior geometry are in the same coordinate space/scale, not just visually overlapping in a viewer"
+
+steps:
+  - id: confirm-input
+    description: Confirm with the user whether ~/Downloads/Prado St Austin TX.dwg is the intended floor plan, whether it needs conversion (ODA File Converter or equivalent — not installed, per research-brief §4), and whether it's 2D or 3D. Do not proceed past this step on an assumption.
+    agent: researcher
+  - id: research
+    description: Once the input is confirmed, determine the conversion path (DWG -> DXF/OBJ) and the alignment approach (manual reference points vs a shared coordinate anchor from drone-hub's georeferencing data, e.g. odm_georeferencing/coords.txt).
+    agent: researcher
+    depends_on: [confirm-input]
+  - id: implement
+    description: Write the wall-extrusion + alignment step (likely trimesh + a simple 2D-footprint-to-3D-extrude helper, consistent with scan-clean's Python/trimesh stack).
+    agent: developer
+    depends_on: [research]
+  - id: test
+    description: Unit test the extrusion/alignment logic against the confirmed floor plan; visually/programmatically verify the fused mesh's interior walls fall within the exterior shell's footprint.
+    agent: tester
+    depends_on: [implement]
+  - id: review
+    description: Review that scale/coordinate-space consistency between exterior and interior is real (not eyeballed), and that the Clarabel-footage privacy rule (docs/drone-to-model.md) has no bearing here (floor plan has no footage, but confirm nothing derived leaks room-level personal detail inappropriately if this ever ships publicly).
+    agent: reviewer
+    depends_on: [test]
+  - id: integrate
+    description: Commit and push to feature branch.
+    agent: developer
+    depends_on: [review]
+
+context:
+  codebase: /Users/mdostal/Documents/work/model-forge
+  tech_stack: { languages: [python], frameworks: [trimesh] }
+  key_files:
+    - path: docs/drone-to-model.md
+      purpose: States the intended two-input approach (photogrammetry exterior + floor-plan interior extrusion) this story implements
+    - path: ../drone-hub/docs/property-voxel-pipeline-requirements.md
+      purpose: Names the DWG file and its unresolved 2D/3D status; also names ODA File Converter as the (uninstalled) conversion tool
+
+files_to_modify:
+  - file: projects/prado-house-model/floor-plan-fusion.md (new)
+    change: Records the input-confirmation outcome and alignment approach once unblocked
+  - file: pipeline/scan-clean/scan_clean/fuse.py (new, once unblocked)
+    change: Wall-extrusion + alignment logic consuming scan-clean's cleaned exterior
+
+design_decisions:
+  - decision: Confirming the floor plan input is its own explicit first step, not folded into implementation
+    rationale: Building alignment logic against an unconfirmed/unconverted file risks encoding wrong assumptions about scale, orientation, or 2D-vs-3D structure that would need to be redone
+  - decision: Kept as a separate story from scan-clean rather than a scan-clean feature flag
+    rationale: Per the corrected scope, scan-clean must stay generic/source-agnostic (drone house AND small-object scans); floor-plan fusion is inherently Prado/house-specific and would pollute scan-clean's generality if merged in
+
+cross_cutting:
+  - concern: documentation
+    action: "docs/drone-to-model.md gets updated once the real floor plan is confirmed and fusion is implemented, replacing 'we have the old-house plan' with the confirmed real file path"
+  - concern: privacy
+    action: "Per docs/drone-to-model.md's explicit rule, any output derived from this story that could become public-facing (Aerial demo asset) must go through the same Clarabel-footage exclusion check as the source drone footage, even though this story's direct input (the floor plan) has no footage itself"
+
+risks:
+  - severity: high
+    description: The floor plan input may not materialize soon, or the DWG candidate may turn out to be the wrong/stale file, stalling this story indefinitely
+    mitigation: Story is marked status=blocked from the start and explicitly does not gate scan-clean or print-scale-prep, which can both proceed and deliver real value without it
+  - severity: medium
+    description: No DWG conversion tooling (ODA File Converter) is installed; even a confirmed DWG can't be processed yet
+    mitigation: Flagged in confirm-input step as a real install decision for the user, same posture as the Blender question in the scan-clean story
+
+references:
+  - path: docs/drone-to-model.md
+    relevant_excerpt: |
+      "Interior layout -> the floor plan (we have the old-house plan) ->
+      extrude walls to scale (CAD or Blender) -> align to the exterior shell."
+  - path: ../drone-hub/docs/property-voxel-pipeline-requirements.md
+    relevant_excerpt: |
+      "DWG -> OBJ/glTF conversion -- the pro's CAD is Prado St Austin TX.dwg
+      (AutoCAD 2018 / AC1032, 2.4 MB)... Also determine 2D-vs-3D."

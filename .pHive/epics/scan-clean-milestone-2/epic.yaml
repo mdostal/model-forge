@@ -1,0 +1,52 @@
+name: scan-clean-milestone-2
+title: "ROADMAP Milestone 2 — photogrammetry glue (scan-clean) + first Milestone 4 slice"
+description: |
+  A generic, source-agnostic mesh cleanup/repair tool (scan-clean): any photogrammetry mesh
+  (OBJ/PLY/glTF, drone-scale or small-object-scale) in, watertight print-ready STL out. Grounded
+  in real defects found in the Prado house's actual drone-hub photogrammetry export (torn roof
+  section, noisy/gapped foliage, ground occlusion holes) rather than guessed requirements. As a
+  downstream slice, also covers the first real step of ROADMAP Milestone 4 (drone -> house model):
+  fusing the cleaned Prado exterior with floor-plan-derived interior walls (floor plan itself is a
+  pending user-provided input, isolated to its own story) and scaling the result toward a
+  print-ready miniature. drone-hub's own capture -> viewable-mesh pipeline is already built and
+  working and needs no changes for this epic — this epic starts one step downstream of it,
+  consuming a mesh drone-hub already produces.
+target_codebase: /Users/mdostal/Documents/work/model-forge
+methodology: classic
+version_bump: minor
+sidecar_retention: transient
+
+git_flow:
+  base_branch: dev
+  branch_strategy: per-epic
+
+planning_team:
+  matched_tags: [greenfield-tooling, personal-project, roadmap-driven, cross-repo-input]
+  roster: [researcher, technical-writer, tpm]
+  per_tag_reasoning:
+    greenfield-tooling: "No existing mesh-repair code in model-forge; scan-clean is a new tool"
+    roadmap-driven: "Scope taken directly from ROADMAP.md's own Milestone 2 (and first Milestone 4 slice) breakdown, not invented from scratch"
+    cross-repo-input: "Real validation input is drone-hub's already-produced Prado photogrammetry export, consumed as data, not as a shared codebase"
+  confidence: high
+  gate_decisions:
+    design_discussion_review: user-informed-recommendation-no-blocking-gate
+    hv_gate: skipped-condensed-medium-scope
+    structured_outline: skipped-medium-scope
+
+stories:
+  - id: capture-comparison
+    title: Compare real Prado captures, catalog real mesh defects, pick canonical input
+    complexity: small
+    depends_on: []
+  - id: scan-clean
+    title: Generic trimesh-based mesh cleanup/repair CLI -> watertight STL
+    complexity: large
+    depends_on: [capture-comparison]
+  - id: floor-plan-fusion
+    title: Align cleaned Prado exterior with floor-plan-derived interior walls (pending floor plan input)
+    complexity: medium
+    depends_on: [scan-clean]
+  - id: print-scale-prep
+    title: Scale + manifold-check the cleaned model toward a print-ready miniature
+    complexity: medium
+    depends_on: [scan-clean]

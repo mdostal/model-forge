@@ -1,0 +1,100 @@
+id: scan-clean
+epic: scan-clean-milestone-2
+title: Generic trimesh-based mesh cleanup/repair CLI -> watertight STL
+status: planned
+methodology: classic
+depends_on: [capture-comparison]
+
+description: |
+  ROADMAP.md Milestone 2's named tool: a source-agnostic CLI (`pipeline/scan-clean/`) that takes
+  any photogrammetry mesh (OBJ/PLY directly; glTF/GLB with an explicit "Draco not supported yet"
+  error rather than a silent bad load) and produces a watertight, print-ready STL, plus a
+  `--report` of what it actually changed (hole count before/after, watertight y/n, face count
+  before/after decimation). Built on trimesh (already installed, no new dependency) rather than
+  Blender headless (not installed on this machine) for v1 — see design-discussion §2 for the full
+  engine-choice reasoning. Must work equally on a drone-scale export (Prado) and a small-object
+  scan (synthetic fixture here; a real Object Capture scan is future work), per the explicit
+  generality requirement — nothing in the implementation may assume house-scale geometry or
+  drone-hub's specific file layout.
+
+acceptance_criteria:
+  - "Given a synthetic mesh with a deliberately punched bounded hole, when scan-clean runs, then the output is_watertight and the report shows the hole was filled"
+  - "Given the canonical Prado OBJ input (from capture-comparison), when scan-clean runs, then it produces an STL and a report naming remaining defects it could NOT fully resolve (e.g. a large irregular gap trimesh's naive fill_holes can't cap well) rather than silently claiming success"
+  - "Given a mesh with noisy/high-poly regions (simulating photogrammetry foliage noise), when scan-clean runs with a decimation ratio, then face count drops by roughly that ratio in the report, and the ratio is a CLI parameter, not hardcoded"
+  - "Given a .glb input using KHR_draco_mesh_compression, when scan-clean runs, then it fails fast with a clear 'Draco decoding not supported — provide the uncompressed OBJ/PLY instead' message, not a generic load error or silently-wrong all-zero-vertex mesh"
+  - "Given an input file that doesn't exist or isn't a supported format, when scan-clean runs, then it fails fast naming the problem before attempting any processing"
+
+steps:
+  - id: research
+    description: Confirm trimesh's real repair/smoothing/decimation API surface against the installed 5.0.0 version (fill_holes, fix_normals, fix_winding, is_watertight, broken_faces, simplify_quadric_decimation) and design the pipeline stage order; resolve engine choice per design-discussion (trimesh-first, Blender named as an explicit escape hatch, not built this story).
+    agent: researcher
+  - id: implement
+    description: Write pipeline/scan-clean/src/{load.js-or-py, repair, decimate, report, cli}. Given this is Python (trimesh, not a JS dependency), scaffold as a standalone Python CLI (pipeline/scan-clean/scan_clean/) with its own requirements.txt, consistent with pipeline/README.md noting model-forge's existing tools are Node but not exclusively so.
+    agent: developer
+    depends_on: [research]
+  - id: test
+    description: Unit test the repair/decimate stages against synthetic fixtures (a small mesh with a punched hole, a small mesh with induced noise) plus an integration test running the full CLI against the real canonical Prado OBJ from capture-comparison, asserting on the --report output.
+    agent: tester
+    depends_on: [implement]
+  - id: review
+    description: Review that every failure path (missing file, unsupported format, Draco input) fails clearly per acceptance criteria, and that the report never overstates what was fixed (no false watertight claims).
+    agent: reviewer
+    depends_on: [test]
+  - id: integrate
+    description: Commit and push to feature branch.
+    agent: developer
+    depends_on: [review]
+
+context:
+  codebase: /Users/mdostal/Documents/work/model-forge
+  tech_stack: { languages: [python], frameworks: [trimesh] }
+  key_files:
+    - path: projects/prado-house-model/capture-comparison.md
+      purpose: Real defect catalog + canonical input path this story's acceptance criteria and integration test are grounded in
+    - path: pipeline/bracket-gen/src/render.js
+      purpose: Precedent for this repo's CLI wrapper pattern (dependency-injected exec/subprocess, fail-fast validation, clear install-instruction errors) even though this tool is Python not Node
+
+files_to_modify:
+  - file: pipeline/scan-clean/scan_clean/repair.py (new)
+    change: fill_holes / fix_normals / fix_winding / is_watertight wrapper with before/after stats
+  - file: pipeline/scan-clean/scan_clean/decimate.py (new)
+    change: simplify_quadric_decimation wrapper with a configurable ratio
+  - file: pipeline/scan-clean/scan_clean/cli.py (new)
+    change: CLI entry point — load, dispatch repair+decimate, export STL, print --report
+  - file: pipeline/scan-clean/requirements.txt (new)
+    change: trimesh pin (matches the installed 5.0.0)
+  - file: pipeline/scan-clean/test/ (new)
+    change: Synthetic-fixture unit tests + real-input integration test
+
+design_decisions:
+  - decision: trimesh-first engine, Blender headless as a named-but-unbuilt escape hatch
+    rationale: "Blender is not installed on this machine today (verified); trimesh 5.0.0 already is and covers a real, scriptable, unit-testable slice of watertight-repair work without a new heavy GUI-adjacent dependency. ROADMAP.md's own Blender-3D-Print-Toolbox language is honored as the documented next step if trimesh's repair quality proves insufficient on the real torn-roof/foliage defects, not silently abandoned."
+  - decision: Standalone Python package under pipeline/scan-clean/, not a Node wrapper shelling out to a Python script
+    rationale: The actual mesh-processing logic (trimesh) is Python; wrapping it in a Node CLI (bracket-gen's pattern) would add an indirection layer with no benefit since this tool has no OpenSCAD-style external binary to shell out to
+  - decision: Explicit Draco-input rejection instead of attempting a decode
+    rationale: No Draco decoder is installed (draco3d/DracoPy both absent) and the uncompressed OBJ already exists as a real alternative input (capture-comparison's pick) — solving Draco decoding is not on this epic's critical path
+
+cross_cutting:
+  - concern: documentation
+    action: "ROADMAP.md Milestone 2's scan-clean line gets checked off with a note on the trimesh-vs-Blender decision once this lands; pipeline/scan-clean/README.md documents the CLI usage and the Draco limitation"
+  - concern: model-provenance
+    action: "--report output (before/after stats) is the provenance record for how a generated STL's geometry relates to the raw photogrammetry mesh — kept alongside the project's capture-comparison.md"
+
+risks:
+  - severity: high
+    description: trimesh's fill_holes triangulates naively and may not produce a good cap on the real torn-roof defect if it's large/irregular rather than a small bounded gap
+    mitigation: "--report explicitly flags holes that remain non-watertight or were filled with a low-quality cap (e.g. via a post-fill area/aspect-ratio sanity check), rather than claiming unconditional success; Blender headless is the named next step if this proves insufficient"
+  - severity: medium
+    description: Aggressive decimation on foliage could also flatten real roofline/wall detail if the ratio isn't tuned per-region
+    mitigation: v1 applies one global decimation ratio (simplest, ships something real); per-region decimation (e.g. foliage vs structure) is flagged as a follow-up once the real result is visually reviewed against the report
+  - severity: low
+    description: Small-object (Object Capture) validation is synthetic-only in this story since no real small-object scan exists yet
+    mitigation: Acceptable — the synthetic fixture tests exercise the same code paths; real small-object validation is real future work, not fabricated here
+
+references:
+  - path: projects/prado-house-model/capture-comparison.md
+    relevant_excerpt: "Canonical input: odm_textured_model_geo.obj (uncompressed) -- see capture-comparison story"
+  - path: docs/photo-to-3d.md
+    relevant_excerpt: |
+      "Output mesh -> Blender + 3D Print Toolbox to clean/repair -> slice...
+      Expect cleanup. Photogrammetry gives you a mesh, not a tolerance."
