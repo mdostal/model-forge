@@ -22,37 +22,43 @@ face_length     = 26;   // mm, BOTH faces share this length (real part: equal)
 width           = 15;   // mm, bracket width (constant along both faces)
 thickness       = 4;    // mm, material thickness (already PLA-bumped by the caller)
 bend_radius     = 3;    // mm, inner fillet radius at the 90-degree bend
-outer_corner_radius = 2; // mm, rounding on each face's 2 outer plate corners
+outer_corner_radius = 3; // mm, rounding on ALL 4 outer plate corners (bumped up 2026-09-13)
 
-hole_length  = 12;  // mm, oval hole's LONG axis — oriented vertically (across width)
-hole_width   = 7;   // mm, oval hole's SHORT axis — along the face's length direction
+hole_length  = 12;  // mm, oval hole's LONG axis — along the face's length (vertical when mounted)
+hole_width   = 7;   // mm, oval hole's SHORT axis — across the face's width
 hole_offset  = 16;  // mm, hole center distance from the bend, along the face length
 
 $fn = 64; // smooth enough for functional PLA/PETG prints, not a display model
 
-// A face plate: face_length x width, with 2 outer corners rounded (the 2
-// corners at the far end, away from the bend — the bend-side edge stays
-// square since it's consumed by the bend fillet) and a vertical oval hole
-// cut through it.
+// A face plate: face_length x width, ALL 4 outer corners rounded (fixed
+// 2026-09-13 — the bend-side edge used to stay sharp/square on the
+// reasoning that the 3D bend fillet covers it, but that fillet only
+// fills the INSIDE concave joint; the OUTSIDE corner of the bend was
+// left sharp, which is the "round our bottom corner" the real part
+// doesn't have) and a vertical oval hole (long axis along X / the
+// face's length, matching a real height-adjustment slot) cut through it.
 module face_plate_2d() {
   difference() {
     hull() {
-      // Bend-side edge (x=0): left square, no rounding — the bend fillet
-      // covers this edge.
-      translate([0, 0]) square([0.01, width]);
-      // Far edge (x=face_length): rounded corners.
+      translate([outer_corner_radius, outer_corner_radius])
+        circle(r = outer_corner_radius);
+      translate([outer_corner_radius, width - outer_corner_radius])
+        circle(r = outer_corner_radius);
       translate([face_length - outer_corner_radius, outer_corner_radius])
         circle(r = outer_corner_radius);
       translate([face_length - outer_corner_radius, width - outer_corner_radius])
         circle(r = outer_corner_radius);
     }
-    // Vertical oval: long axis (hole_length) across width, short axis
-    // (hole_width) along the face length — hull of 2 circles stacked
-    // along the width (Y) direction.
+    // Vertical oval: long axis (hole_length) along the face's length (X),
+    // short axis (hole_width) across the width — hull of 2 circles
+    // stacked along X. Bug fixed 2026-09-13: this used to stack the
+    // circles along Y (width) instead, making the long axis run across
+    // the width -- backwards from "vertical" (which means along the
+    // face's own length, like a real picture-hanging height slot).
     translate([hole_offset, width / 2])
       hull() {
-        translate([0, -(hole_length - hole_width) / 2]) circle(d = hole_width);
-        translate([0, (hole_length - hole_width) / 2]) circle(d = hole_width);
+        translate([-(hole_length - hole_width) / 2, 0]) circle(d = hole_width);
+        translate([(hole_length - hole_width) / 2, 0]) circle(d = hole_width);
       }
   }
 }
