@@ -22,7 +22,9 @@ face_length     = 26;   // mm, BOTH faces share this length (real part: equal)
 width           = 15;   // mm, bracket width (constant along both faces)
 thickness       = 4;    // mm, material thickness (already PLA-bumped by the caller)
 bend_radius     = 3;    // mm, inner fillet radius at the 90-degree bend
-outer_corner_radius = 4; // mm, rounding on ALL 4 outer plate corners (2 -> 3 -> 4mm, 2026-09-13/14, per iterative "round more" feedback against the printed part)
+outer_corner_radius = 7.5; // mm, rounding on ALL 4 outer plate corners -- equals width/2,
+                            // giving a true stadium/oval end cap (2 -> 3 -> 4 -> 7.5mm,
+                            // 2026-09-13/14: the real metal part's end is "damn near oval")
 outer_bend_radius = 1;  // mm, LIGHT rounding on the outer (convex) edge of the
                          // bend itself -- added 2026-09-13, the sharp crease
                          // visible in reference photos where the two outer
