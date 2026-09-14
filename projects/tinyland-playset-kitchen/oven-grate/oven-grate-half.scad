@@ -48,7 +48,17 @@ frame_width_mm = 6.35;
 bar_width_mm   = 10;
 gap_width_mm   = 7.6;
 
-/* [Lip — docks into the oven cavity's support rail] */
+/* [Lip — docks into the oven cavity's support rail. DEFERRED TODO
+   (2026-09-14, not urgent, not this print): the lip currently wraps ALL
+   4 edges via lip_ring() in grate.scad. Per direct feedback, the long
+   (11.25in / outer_width) edges don't need it at all -- only the short
+   (9in / outer_height) edges actually dock into anything. Fixing this
+   means adding a per-edge enable to lip_ring() (or building the lip
+   geometry locally here instead of via the shared oven_grate() call) so
+   lip_width can be zeroed on those 2 edges without also losing
+   end_lip_width on the other 2. Not done yet -- this print already
+   started with the lip on all 4 edges, which is fine functionally, just
+   not optimal for print supports. ] */
 lip_width_in     = 0.12;
 end_lip_width_in = 0.5;
 lip_thickness_mm = 2.5;
