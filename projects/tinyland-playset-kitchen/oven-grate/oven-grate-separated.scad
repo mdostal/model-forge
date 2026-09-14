@@ -22,13 +22,17 @@
 // full height except the thin 6.35mm frame bands top and bottom, so a
 // dovetail spanning most of the height at that x-position was reaching
 // into open air for nearly its entire length -- "dovetailing to
-// nothing." Fixed by cutting through the CENTER of bar 3 instead
-// (46.42mm) -- a bar runs the full inner height, so slicing through its
-// width still leaves continuous material top-to-bottom on both sides
-// of the cut. This is the opposite lesson from the earlier horizontal
-// grate-halves cut (land in a gap there, since bars run parallel to
-// that cut and landing in one bar's own gap avoids severing any bar
-// entirely) -- direction relative to the bars matters.
+// nothing." Fixed by cutting through the CENTER of a bar instead -- a
+// bar runs the full inner height, so slicing through its width still
+// leaves continuous material top-to-bottom on both sides of the cut.
+// This is the opposite lesson from the earlier horizontal grate-halves
+// cut (land in a gap there, since bars run parallel to that cut and
+// landing in one bar's own gap avoids severing any bar entirely) --
+// direction relative to the bars matters. cut_x is bar-3's center, and
+// gets recomputed any time outer_w or the bar-spacing inputs change,
+// since the auto-fit bar layout shifts with them (see the cut_x comment
+// below, and bar-layout-check.scad in the session scratchpad this was
+// last worked out in).
 //
 // Fill orientation, confirmed twice: the two ROUNDED EDGE pieces carry
 // the tab, positioned fill-on-top / tenon-from-bottom (z=0 up to
@@ -38,13 +42,18 @@
 // slot at the same z-range. This is a SEPARATE joint from the existing
 // bar-into-rail system inside the middle piece (unchanged, still
 // floor-at-bottom there — those bars ARE loaded from above).
-//
-// Middle piece checked at 217.97 x 228.6mm — fits the 256mm bed flat,
-// no rotation or further cut needed.
 use <model-forge/grate.scad>
 use <model-forge/joint.scad>
 
-/* [Size — inches] */
+/* [Size — inches. outer_width_in is the FULL WIDTH including the lip
+   overhang (what you measure against the real cavity) -- the grate BODY
+   passed to oven_grate() below is narrower by 2*end_lip_width so body +
+   lip lands exactly on outer_width_in. Bug fixed 2026-09-14: the body
+   was previously sized directly to 11.25in with the lip added ON TOP,
+   so the real printed part came out 1 whole inch too wide (2 *
+   end_lip_width_in) and didn't fit the bed on that axis. outer_height_in
+   stays a direct body dimension (unchanged/confirmed fine on that axis
+   as printed) -- this fix is width-only, per direct user confirmation. */
 outer_width_in  = 11.25;
 outer_height_in = 9;
 corner_radius_in = 1;
@@ -60,27 +69,41 @@ lip_width_in     = 0.12;
 end_lip_width_in = 0.5;
 lip_thickness_mm = 2.5;
 
-/* [Seam joint — ONE large dovetail spanning most of the seam height,
-   not a small centered tab. We no longer need many distributed joints
-   here (that was specifically for cutting through 16 repeated bars,
-   which doesn't apply to this plain frame-to-frame seam) — a single
-   big, tight-fitting dovetail across almost the full height is
-   simpler and stronger, same principle as the Bambu sliding-dovetail.
-   190mm leaves ~19mm margin on each end within the piece's 228.6mm
-   height. depth+taper (4mm) must stay under bar 3's own half-width
-   (5mm from the cut center to the bar's own edge) or the tab reaches
-   past the bar into the next gap over — same "dovetailing to nothing"
-   mistake, just smaller. */
-seam_tenon_width = 190;
+/* [Seam joint — swapped 2026-09-14 from ONE big 190mm dovetail to 3
+   smaller ones spread across the same 190mm envelope, per
+   docs/dovetail-strength-guide.md: same total shear area isn't the
+   point (splitting doesn't add any), it's defect redundancy and much
+   better peel/moment resistance than relying on one continuous neck —
+   the 3-part grate's single big dovetail wasn't strong enough in
+   practice. seam_tab_width=30 with the 190mm envelope makes
+   dovetail_tabs_2d's pitch (2x tab_width = 60mm) land exactly 3 tabs
+   (floor(190/60)=3), spread across ~150mm within that envelope.
+   depth+taper (4mm) must stay under bar 3's own half-width (5mm from
+   the cut center to the bar's own edge) or the tabs reach past the bar
+   into the next gap over — same "dovetailing to nothing" mistake, just
+   smaller. */
+seam_tenon_span  = 190;
+seam_tab_width   = 30;
 seam_tenon_depth = 3;
 seam_tenon_taper = 1;
 seam_clearance   = -0.1;   // validated winning value
 floor_thickness  = 1;      // matches the bar/rail mortise floor elsewhere
 
 IN_TO_MM = 25.4;
-outer_w = outer_width_in * IN_TO_MM;
+end_lip_width_mm = end_lip_width_in * IN_TO_MM;
+// Body is narrower than the full-width spec by the lip's own protrusion
+// on each side (see the outer_width_in comment above) so body+lip lands
+// on outer_width_in exactly. Height is left as a direct body dimension.
+outer_w = outer_width_in * IN_TO_MM - 2 * end_lip_width_mm;
 outer_h = outer_height_in * IN_TO_MM;
-cut_x = 46.42; // see header comment — center of bar 3, not a gap boundary
+// Center of bar 3 for the new (narrower, width-corrected) body -- the
+// old value (46.42) was for the previous, wider/buggy body and no
+// longer lands inside a bar on this one. Recomputed 2026-09-14 by
+// replicating oven_grate()'s own auto-fit bar-spacing formula for
+// outer_w=260.35mm: 15 bars (was 16), gap=6.975mm (was 7.537mm),
+// bar 3 center=45.3mm (was 46.42mm). See bar-layout-check.scad in this
+// session's scratchpad if this ever needs re-deriving.
+cut_x = 45.3;
 tenon_h = thickness_mm - floor_thickness;
 BIG = 1000;
 
@@ -105,18 +128,14 @@ module seam_tab(y_center) {
   translate([cut_x, y_center, 0])
     rotate([0, 0, -90])
       linear_extrude(height = tenon_h)
-        dovetail_tab_2d(seam_tenon_width, seam_tenon_depth, seam_tenon_taper);
+        dovetail_tabs_2d(seam_tenon_span, seam_tab_width, seam_tenon_depth, seam_tenon_taper);
 }
 
 module seam_slot(y_center) {
   translate([cut_x, y_center, -1])
     rotate([0, 0, -90])
       linear_extrude(height = tenon_h + 1)
-        dovetail_tab_2d(
-          seam_tenon_width + 2 * seam_clearance,
-          seam_tenon_depth + seam_clearance,
-          seam_tenon_taper + seam_clearance
-        );
+        dovetail_tabs_2d(seam_tenon_span, seam_tab_width, seam_tenon_depth, seam_tenon_taper, clearance = seam_clearance);
 }
 
 module left_edge_piece() {
