@@ -22,7 +22,7 @@ face_length     = 26;   // mm, BOTH faces share this length (real part: equal)
 width           = 15;   // mm, bracket width (constant along both faces)
 thickness       = 4;    // mm, material thickness (already PLA-bumped by the caller)
 bend_radius     = 3;    // mm, inner fillet radius at the 90-degree bend
-outer_corner_radius = 3; // mm, rounding on ALL 4 outer plate corners (bumped up 2026-09-13)
+outer_corner_radius = 4; // mm, rounding on ALL 4 outer plate corners (2 -> 3 -> 4mm, 2026-09-13/14, per iterative "round more" feedback against the printed part)
 outer_bend_radius = 1;  // mm, LIGHT rounding on the outer (convex) edge of the
                          // bend itself -- added 2026-09-13, the sharp crease
                          // visible in reference photos where the two outer
@@ -31,7 +31,13 @@ outer_bend_radius = 1;  // mm, LIGHT rounding on the outer (convex) edge of the
 
 hole_length  = 12;  // mm, oval hole's LONG axis — along the face's length (vertical when mounted)
 hole_width   = 7;   // mm, oval hole's SHORT axis — across the face's width
-hole_offset  = 16;  // mm, hole center distance from the bend, along the face length
+hole_offset  = 14;  // mm, hole center distance from the bend, along the face length.
+                     // Caliper-measured, but rounded to a neat number since the
+                     // bend's rounded corners make exact placement imprecise --
+                     // was rounded to 16mm, which printed visibly off (2026-09-14,
+                     // confirmed on the 2mm-thick bracket), re-rounded to 14mm.
+                     // Still an approximation of a real but hard-to-pin-down
+                     // measurement, not a guess -- adjust again if still off.
 
 $fn = 64; // smooth enough for functional PLA/PETG prints, not a display model
 
