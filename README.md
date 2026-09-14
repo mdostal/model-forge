@@ -26,9 +26,19 @@ projects/
     NOTES.md             approach, measurements, licensing
 pipeline/               # tools we build (photogrammetry, mesh-repair, batch prep)
 docs/
-  photo-to-3d.md        # the reverse-engineering workflow + tool comparison
-  drone-to-model.md     # drone/floorplan → 3D house model (Dostal Aerial upsell)
+  photo-to-3d.md            # the reverse-engineering workflow + tool comparison
+  drone-to-model.md         # drone/floorplan → 3D house model (Dostal Aerial upsell)
+  dovetail-strength-guide.md  # joint/dovetail failure modes + sizing rules of thumb
 ```
+
+## Tools & reference guides
+
+Standing reference material, added to as we build — check here before
+re-deriving something we've already worked out:
+
+- [`docs/photo-to-3d.md`](docs/photo-to-3d.md) — reverse-engineering workflow, CAD vs. photogrammetry
+- [`docs/drone-to-model.md`](docs/drone-to-model.md) — drone/floorplan → 3D house model
+- [`docs/dovetail-strength-guide.md`](docs/dovetail-strength-guide.md) — dovetail/joint failure modes, shear math, why several small joints beat one big one
 
 ## Why "build the tools" and not just buy the bracket
 
