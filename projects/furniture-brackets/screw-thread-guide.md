@@ -53,19 +53,26 @@ Fill this in with both screws side by side:
 
 | | Original (aged) | Replacement (A2 stainless) |
 |---|---|---|
-| Diameter | ___ mm | ___ mm |
-| Pitch | ___ mm | ___ mm |
-| Length (under head to tip) | ___ mm | ___ mm |
+| Diameter | **6mm** (measured 2026-09-14) | ___ mm |
+| Pitch | **~1.3mm** (measured 2026-09-14) | ___ mm |
+| Length (under head to tip) | ~8.5-9mm — **estimated**, see note below, not a direct reading | ___ mm |
+| Overall length incl. head/cap | **15mm** (measured 2026-09-14) | ___ mm |
 | Hex socket size | ___ mm | ___ mm |
 | Head diameter | ___ mm | ___ mm |
 
-If diameter, pitch, and hex socket all match between the two, you've already found the right thread — the replacement candidate confirms it. You just need the same spec (`M__ x __`) in the **original's length**, not the replacement's.
+If diameter, pitch, and hex socket all match between the two, you've already found the right thread — the replacement candidate confirms it. You just need the same spec in the **original's length**, not the replacement's.
+
+**Note on the 15mm reading:** that's overall length *with the cap/head included*. The spec that matters for ordering is length measured from directly under the head to the tip (see §3 above) — head height isn't part of it. The ~8.5-9mm estimate above backs that out assuming a standard 1/4" SHCS head height (~6.35mm per ANSI B18.3); it's a reasonable guess, not a measurement — worth directly measuring under-head-to-tip to confirm before ordering.
+
+### Likely spec: this reads as 1/4-20 UNC, not metric
+
+6mm diameter + 1.3mm pitch doesn't match standard metric coarse M6 (1.0mm pitch) — that's a 30% difference, too large to be caliper rounding (see §1's ±0.1-0.2mm tolerance note). It's a close match to **1/4-20 UNC** (imperial): major diameter 6.35mm, pitch 1/20in = 1.27mm — both within normal measurement tolerance of what you read. Aged furniture hardware being imperial rather than metric is common, especially on older/US-made pieces. Worth hunting replacements as **1/4-20**, not M6 — that may also explain why the closest metric match you found was the wrong length; a 1/4-20 in the right length is a different (and probably easier to find) search.
 
 ## Where to order once you have the spec
 
-- **McMaster-Carr** — sells metric SHCS by exact length in 1mm+ increments, A2/A4 stainless available, fastest way to get an exact match once you know `M[x] x [pitch], [length]mm`.
-- **Amazon** — search `M[x] x [pitch] socket head cap screw [length]mm stainless` — multi-packs, works fine for a one-off repair.
-- **Local hardware store** — bring both screws; most stores with a loose hex-bolt bin let you match by eye against your pitch-gauge reading. Fastest if you don't want to wait on shipping.
+- **McMaster-Carr** — sells both metric and imperial SHCS by exact length (1/4-20 included), A2/A4 stainless available, fastest way to get an exact match once you know the spec (`1/4-20, [length]in` or `M[x] x [pitch], [length]mm`).
+- **Amazon** — search `1/4-20 socket head cap screw [length]in stainless` (or the metric equivalent if it turns out to be M6 after all) — multi-packs, works fine for a one-off repair.
+- **Local hardware store** — bring both screws; most stores with a loose hex-bolt bin let you match by eye against your pitch-gauge reading, imperial and metric bins are usually separate. Fastest if you don't want to wait on shipping.
 
 ## Notes
 
