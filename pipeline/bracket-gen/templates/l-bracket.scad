@@ -35,20 +35,23 @@ hole_offset  = 16;  // mm, hole center distance from the bend, along the face le
 
 $fn = 64; // smooth enough for functional PLA/PETG prints, not a display model
 
-// A face plate: face_length x width, ALL 4 outer corners rounded (fixed
-// 2026-09-13 — the bend-side edge used to stay sharp/square on the
-// reasoning that the 3D bend fillet covers it, but that fillet only
-// fills the INSIDE concave joint; the OUTSIDE corner of the bend was
-// left sharp, which is the "round our bottom corner" the real part
-// doesn't have) and a vertical oval hole (long axis along X / the
-// face's length, matching a real height-adjustment slot) cut through it.
+// A face plate: face_length x width. Only the 2 FAR corners (away from
+// the bend) are hull-rounded with outer_corner_radius -- the bend-side
+// edge stays flat/square in this 2D outline. Reverted 2026-09-14: an
+// earlier pass rounded all 4 corners here, including the bend-side ones,
+// which fought with outer_bend_round_cut() below and produced a pinched/
+// faceted artifact right at the join instead of one clean smooth curve.
+// Per the user's sketch: each face's outline is flat-bottomed / rounded-
+// top (like a tombstone), and the actual fold line gets its OWN single
+// light radius from outer_bend_round_cut() -- these are two different
+// edges and only one of them should be rounded in this 2D profile. Also
+// has the vertical oval hole (long axis along X / the face's length,
+// matching a real height-adjustment slot) cut through it.
 module face_plate_2d() {
   difference() {
     hull() {
-      translate([outer_corner_radius, outer_corner_radius])
-        circle(r = outer_corner_radius);
-      translate([outer_corner_radius, width - outer_corner_radius])
-        circle(r = outer_corner_radius);
+      // Bend-side edge (x=0): flat, no rounding here -- see comment above.
+      translate([0, 0]) square([0.01, width]);
       translate([face_length - outer_corner_radius, outer_corner_radius])
         circle(r = outer_corner_radius);
       translate([face_length - outer_corner_radius, width - outer_corner_radius])
