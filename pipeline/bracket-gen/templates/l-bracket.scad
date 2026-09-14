@@ -23,6 +23,11 @@ width           = 15;   // mm, bracket width (constant along both faces)
 thickness       = 4;    // mm, material thickness (already PLA-bumped by the caller)
 bend_radius     = 3;    // mm, inner fillet radius at the 90-degree bend
 outer_corner_radius = 3; // mm, rounding on ALL 4 outer plate corners (bumped up 2026-09-13)
+outer_bend_radius = 1;  // mm, LIGHT rounding on the outer (convex) edge of the
+                         // bend itself -- added 2026-09-13, the sharp crease
+                         // visible in reference photos where the two outer
+                         // faces meet at the fold. Kept small/subtle per
+                         // "just lightly" -- override for a measured value.
 
 hole_length  = 12;  // mm, oval hole's LONG axis — along the face's length (vertical when mounted)
 hole_width   = 7;   // mm, oval hole's SHORT axis — across the face's width
@@ -63,33 +68,62 @@ module face_plate_2d() {
   }
 }
 
+// The wedge of material to REMOVE from the OUTER (convex) corner of the
+// bend so it's lightly rounded instead of a sharp 90-degree edge -- the
+// "bottom join" flagged from reference photos. This is the opposite of
+// the inner bend_radius fillet: that one ADDS material to fill the
+// concave inside corner, this one CUTS material away from the convex
+// outside corner, the same way any real rounded edge on a convex corner
+// is a material removal, not an addition.
+//
+// Face B's outer surface sits at x = -thickness (see l_bracket() below);
+// Face A's outer surface sits at z = 0. Those two planes meet at the
+// line x=-thickness, z=0 running the full width (y) -- that's the sharp
+// edge. The cut is a small corner cube, minus a cylinder inscribed
+// tangent to both outer faces, leaving just the sliver against the
+// sharp corner.
+module outer_bend_round_cut() {
+  r = outer_bend_radius;
+  eps2 = 0.05;
+  translate([-thickness - eps2, -eps2, -eps2])
+    difference() {
+      cube([r + eps2, width + 2 * eps2, r + eps2]);
+      translate([r + eps2, 0, r + eps2])
+        rotate([-90, 0, 0])
+          cylinder(h = width + 2 * eps2, r = r);
+    }
+}
+
 module l_bracket() {
   eps = 0.05; // small overlap so the fillet genuinely welds to both faces
               // instead of meeting them at an exactly-coincident face
-  union() {
-    // Face A: lies flat along X, thickness rises in Z
-    linear_extrude(height = thickness)
-      face_plate_2d();
-
-    // Face B: rotated up 90 degrees from the shared bend edge at x=0
-    rotate([0, -90, 0])
+  difference() {
+    union() {
+      // Face A: lies flat along X, thickness rises in Z
       linear_extrude(height = thickness)
         face_plate_2d();
 
-    // Inner fillet at the bend. Bug fixed 2026-09-13: a bare cylinder
-    // centered on the bend axis bulges into the OUTSIDE-the-bend
-    // quadrant too (x<0 or z<0), not just the inside corner it's meant
-    // to fill -- that's the "weird bump on the bottom" from the real
-    // print. Clipped with an intersection to only the inside-the-bend
-    // quadrant (x>=0 and z>=0), so it fills the concave inner corner
-    // without adding any material outside the bracket's own footprint.
-    intersection() {
-      translate([0, 0, 0])
-        rotate([-90, 0, 0])
-          cylinder(h = width, r = bend_radius + eps);
-      translate([-eps, -eps, -eps])
-        cube([bend_radius + eps, width + 2 * eps, bend_radius + eps]);
+      // Face B: rotated up 90 degrees from the shared bend edge at x=0
+      rotate([0, -90, 0])
+        linear_extrude(height = thickness)
+          face_plate_2d();
+
+      // Inner fillet at the bend. Bug fixed 2026-09-13: a bare cylinder
+      // centered on the bend axis bulges into the OUTSIDE-the-bend
+      // quadrant too (x<0 or z<0), not just the inside corner it's meant
+      // to fill -- that's the "weird bump on the bottom" from the real
+      // print. Clipped with an intersection to only the inside-the-bend
+      // quadrant (x>=0 and z>=0), so it fills the concave inner corner
+      // without adding any material outside the bracket's own footprint.
+      intersection() {
+        translate([0, 0, 0])
+          rotate([-90, 0, 0])
+            cylinder(h = width, r = bend_radius + eps);
+        translate([-eps, -eps, -eps])
+          cube([bend_radius + eps, width + 2 * eps, bend_radius + eps]);
+      }
     }
+    outer_bend_round_cut();
   }
 }
 
