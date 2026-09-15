@@ -30,6 +30,17 @@ wall_height    = 20;
 peg_base_size = 8;    // hex across-flats at the peg's base (wide end)
 peg_depth     = 8;    // how far it reaches in
 tip_scale     = 0.75; // taper: tip is 75% of the base size (~7deg half-angle)
+grip_length   = 10;   // mm, untapered stub ABOVE peg_depth -- stays outside every
+                       // socket (wider than even the loosest +0.1mm socket's
+                       // narrowed opening), so there's always something to grab.
+                       // Bug fixed 2026-09-15: the peg used to be exactly
+                       // peg_depth long, so a fully-seated peg was flush with the
+                       // wall's surface -- nothing to grip, at ANY clearance, not
+                       // just the tight ones. No amount of prying/pick-tool
+                       // technique fixes a truly flush part; the peg itself had to
+                       // be longer than the hole. Confirmed by direct correction:
+                       // "the pegs are not longer or taller so that they could
+                       // come out, they are THE SAME FUCKING SIZE."
 
 clearances = [-0.3, -0.2, -0.15, -0.1, -0.05, 0, 0.1];
 step = 16;
@@ -61,8 +72,17 @@ module test_wall() {
 }
 
 module test_peg() {
-  linear_extrude(height = peg_depth, scale = tip_scale)
-    hexagon_2d(peg_base_size);
+  union() {
+    linear_extrude(height = peg_depth, scale = tip_scale)
+      hexagon_2d(peg_base_size);
+    // Grip stub: full-size (untapered) hex, sits entirely above the socket
+    // once inserted -- can't fit into any socket (all narrower at the
+    // opening than peg_base_size), so it's a hard insertion-depth stop AND
+    // a permanent handle to grab/pull/pry, at any clearance.
+    translate([0, 0, peg_depth])
+      linear_extrude(height = grip_length)
+        hexagon_2d(peg_base_size);
+  }
 }
 
 // A split peg: same tapered hex, but with a slit cut down the middle
@@ -85,12 +105,25 @@ module split_test_peg() {
   // trimesh: came back as ONE component instead of 2). Fixed by
   // explicitly spanning the slit's own Z range with margin, matching
   // the peg's real Z position instead of assuming it's centered.
+  //
+  // Grip stub added 2026-09-15 (same bug/fix as test_peg() above) --
+  // the slit runs the FULL length, including the grip stub: squeezing
+  // the accessible stub (the only part you can reach once it's seated)
+  // is what compresses the buried, embedded prongs enough to pull back
+  // out. A grip stub with no slit through it wouldn't transmit that
+  // squeeze down to the part that's actually stuck.
   full_w = peg_base_size + prong_oversize;
+  total_h = peg_depth + grip_length;
   difference() {
-    linear_extrude(height = peg_depth, scale = tip_scale)
-      hexagon_2d(full_w);
+    union() {
+      linear_extrude(height = peg_depth, scale = tip_scale)
+        hexagon_2d(full_w);
+      translate([0, 0, peg_depth])
+        linear_extrude(height = grip_length)
+          hexagon_2d(full_w);
+    }
     translate([-slit_width / 2, -full_w / 2, -1])
-      cube([slit_width, full_w, peg_depth + 2]);
+      cube([slit_width, full_w, total_h + 2]);
   }
 }
 

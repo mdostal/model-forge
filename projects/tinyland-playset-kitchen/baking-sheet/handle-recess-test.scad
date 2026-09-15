@@ -28,6 +28,13 @@ plug_w = 14;   // the recessed section's width (along the wall's length)
 plug_h = 10;   // how tall the pocket is (matches a chunk of wall_height)
 plug_depth = 6; // how deep the plug seats into the wall
 corner_r = 1.5; // small radius -- FDM stress-distribution benefit without losing bearing area
+grip_length = 10; // mm, oversized grip stub above plug_depth -- same bug/fix as
+                   // handle-peg-test.scad: a plug exactly plug_depth long seats
+                   // FLUSH with the wall, nothing to grip at ANY clearance,
+                   // including the tightest. Stub is sized a few mm bigger than
+                   // plug_w/plug_h (not just equal) so it can't wedge into even
+                   // the loosest (clearance=0, exact-size) pocket by accident.
+grip_margin = 4;  // mm added to each side of the grip stub vs. the plug itself
 
 clearances = [-0.3, -0.2, -0.15, -0.1, -0.05, 0];
 step = 20;
@@ -58,8 +65,17 @@ module test_wall() {
 }
 
 module test_plug() {
-  linear_extrude(height = plug_depth)
-    rounded_rect_2d(plug_w, plug_h, corner_r);
+  union() {
+    linear_extrude(height = plug_depth)
+      rounded_rect_2d(plug_w, plug_h, corner_r);
+    // Grip stub: oversized vs. every pocket (even the tightest/loosest
+    // clearance=0 one, which is exactly plug-sized), so it always sits
+    // proud above the wall once seated -- a handle to pull/pry, at any
+    // clearance.
+    translate([0, 0, plug_depth])
+      linear_extrude(height = grip_length)
+        rounded_rect_2d(plug_w + grip_margin, plug_h + grip_margin, corner_r);
+  }
 }
 
 test_wall();
