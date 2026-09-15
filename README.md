@@ -39,6 +39,8 @@ re-deriving something we've already worked out:
 - [`docs/photo-to-3d.md`](docs/photo-to-3d.md) — reverse-engineering workflow, CAD vs. photogrammetry
 - [`docs/drone-to-model.md`](docs/drone-to-model.md) — drone/floorplan → 3D house model
 - [`docs/dovetail-strength-guide.md`](docs/dovetail-strength-guide.md) — dovetail/joint failure modes, shear math, why several small joints beat one big one
+- [`docs/customizing-templates.md`](docs/customizing-templates.md) — how to open any template's OpenSCAD Customizer, read range hints, batch-render from the CLI
+- [`docs/print-materials-guide.md`](docs/print-materials-guide.md) — material choice for strength (resin vs. filament vs. metal), offgassing/ventilation, turning print waste into filament
 
 ## Why "build the tools" and not just buy the bracket
 
