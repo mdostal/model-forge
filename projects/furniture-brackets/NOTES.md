@@ -42,7 +42,7 @@ Self-modeled = **ours**. Once the STL is validated, it can be committed under `d
 - [x] Print-tested both 1.75mm and 2mm — **2mm is the keeper**
 - [x] Rounded all corners (outer plate corners + inner and outer bend edges) per printed-part feedback
 - [ ] `hole_offset` moved 2mm toward the bend (16mm → 14mm) but still unconfirmed — verify against the real part/screw position on the next print
-- [x] Screw measurements done (2026-09-14): 6mm diameter, ~1.3mm pitch, 15mm overall length with cap — reads as **1/4-20 UNC** (imperial), not metric M6. See screw-thread-guide.md for the full comparison and the under-head-length estimate that still needs a direct check.
-- [ ] Confirm 1/4-20 UNC guess and get the under-head-to-tip length directly, then order replacements
+- [x] Screw measurements done (2026-09-14): 6mm diameter, ~1.3mm pitch, 12mm under-head-to-tip length (15mm overall with cap) — reads as **1/4-20 x 1/2in UNC** (imperial), not metric M6. See screw-thread-guide.md for the full comparison.
+- [ ] Confirm 1/4-20 UNC guess against a real bolt/nut if you have one handy, then order replacements
 - [ ] `measurements.yaml` / `measurements-2mm.yaml` still describe the OLD asymmetric design — stale, not used by the current `l-bracket.scad` workflow; update or retire them
 - [ ] Double-check native thickness (measured ~1.15mm vs. ~1.8mm verbal estimate) — informational only, doesn't affect print targets
