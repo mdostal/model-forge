@@ -11,35 +11,38 @@
 // cylinder extends into the outside-the-bend quadrant too, not just the
 // inside corner it's meant to fill).
 //
-// All parameters are overridden from the command line via `-D name=value`
-// by pipeline/bracket-gen/src/render.js — do not hand-edit the defaults
-// below for a real part, override them instead so the template stays
-// reusable for the next bracket (per ROADMAP.md Milestone 1's "feed
-// numbers, get an STL" goal).
+// All parameters below are Customizer-ready: open this file in the OpenSCAD
+// app, View > Show Customizer, and every value gets its own labeled field/
+// slider grouped by section, with the // comment as a tooltip -- no code
+// editing needed to fit a different bracket. See
+// ../../../docs/customizing-templates.md for a walkthrough. Params are
+// ALSO overridable from the command line via `-D name=value` by
+// pipeline/bracket-gen/src/render.js for scripted/batch renders -- do not
+// hand-edit the defaults below for a real part, override them (either way)
+// so the template stays reusable for the next bracket (per ROADMAP.md
+// Milestone 1's "feed numbers, get an STL" goal).
 
-// --- Parameters (defaults are a plausible small bracket, not a real part) ---
-face_length     = 26;   // mm, BOTH faces share this length (real part: equal)
-width           = 15;   // mm, bracket width (constant along both faces)
-thickness       = 4;    // mm, material thickness (already PLA-bumped by the caller)
-bend_radius     = 3;    // mm, inner fillet radius at the 90-degree bend
-outer_corner_radius = 7.5; // mm, rounding on ALL 4 outer plate corners -- equals width/2,
-                            // giving a true stadium/oval end cap (2 -> 3 -> 4 -> 7.5mm,
-                            // 2026-09-13/14: the real metal part's end is "damn near oval")
-outer_bend_radius = 1;  // mm, LIGHT rounding on the outer (convex) edge of the
-                         // bend itself -- added 2026-09-13, the sharp crease
-                         // visible in reference photos where the two outer
-                         // faces meet at the fold. Kept small/subtle per
-                         // "just lightly" -- override for a measured value.
+/* [Face dimensions] */
+face_length     = 26;   // [10:0.5:100] mm, BOTH faces share this length (real part: equal)
+width           = 15;   // [8:0.5:60] mm, bracket width (constant along both faces)
+thickness       = 4;    // [1:0.25:10] mm, material thickness (already PLA-bumped by the caller)
 
-hole_length  = 12;  // mm, oval hole's LONG axis — along the face's length (vertical when mounted)
-hole_width   = 7;   // mm, oval hole's SHORT axis — across the face's width
-hole_offset  = 14;  // mm, hole center distance from the bend, along the face length.
-                     // Caliper-measured, but rounded to a neat number since the
-                     // bend's rounded corners make exact placement imprecise --
-                     // was rounded to 16mm, which printed visibly off (2026-09-14,
-                     // confirmed on the 2mm-thick bracket), re-rounded to 14mm.
-                     // Still an approximation of a real but hard-to-pin-down
-                     // measurement, not a guess -- adjust again if still off.
+/* [Corner & bend rounding] */
+bend_radius     = 3;    // [0.5:0.5:20] mm, inner fillet radius at the 90-degree bend
+outer_corner_radius = 7.5; // [0:0.5:30] mm, rounding on ALL 4 outer plate corners --
+                            // set to width/2 for a true stadium/oval end cap (this
+                            // part's real metal original is "damn near oval")
+outer_bend_radius = 1;  // [0:0.25:5] mm, LIGHT rounding on the outer (convex) edge of
+                         // the bend itself -- the sharp crease where the two outer
+                         // faces meet at the fold. Keep small/subtle for a "light" look.
+
+/* [Mounting hole] */
+hole_length  = 12;  // [4:0.5:40] mm, oval hole's LONG axis — along the face's length (vertical when mounted)
+hole_width   = 7;   // [2:0.5:20] mm, oval hole's SHORT axis — across the face's width
+hole_offset  = 14;  // [1:0.5:50] mm, hole center distance from the bend, along the face
+                     // length. Caliper-measured, but rounded to a neat number since the
+                     // bend's rounded corners make exact placement imprecise -- verify
+                     // against your own part and adjust if it prints off-center.
 
 $fn = 64; // smooth enough for functional PLA/PETG prints, not a display model
 
