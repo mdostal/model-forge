@@ -39,10 +39,14 @@ bar_width_mm   = 10;
 gap_width_mm   = 7.6;   // target pitch, same auto-fit logic as grate.scad
 
 /* [Edge bar] */
-edge_fillet_mm = 5; // rounded outer corner on the edge bar's wing -- must stay
-                     // under frame_width_mm (6.35) or the fillet bulges past
-                     // the flat edge (see rack.scad's edge_wing_2d comment);
-                     // this is a MUCH smaller number than the old panel-based
+edge_fillet_mm = 3; // rounded outer corner on the edge bar's wing -- must stay
+                     // <= frame_width_mm/2 (3.175) or the fillet circle bulges
+                     // past the flat edge (see rack.scad's edge_wing_2d comment).
+                     // Was wrongly set to 5 (checked against the FULL width
+                     // instead of HALF the width) -- produced a broken curve
+                     // that a plain-cube lip was then bolted onto, looking
+                     // like "a rectangle coming off of a rounded corner."
+                     // This is a MUCH smaller number than the old panel-based
                      // corner_radius_in=1in (25.4mm) on purpose -- there's only
                      // frame_width_mm of material to round into here, not a
                      // whole panel corner.

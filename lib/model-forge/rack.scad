@@ -168,8 +168,23 @@ module rack_edge_bar(
       mirror([1, 0, 0])
         linear_extrude(height = thickness)
           edge_wing_2d(wing_width, span, fillet_r);
+    // Bug fixed 2026-09-16: the lip used to be a plain cube stuck onto
+    // the wing's rounded corner -- a sharp-cornered rectangle growing
+    // directly out of a smooth curve, confirmed by direct photo as
+    // "a rectangle coming off of a rounded corner... added no value."
+    // Root cause was two-fold: (1) fillet_r on the wing itself could
+    // exceed wing_width/2, which edge_wing_2d's own comment already
+    // warns bulges the fillet circle past the flat edge -- an invalid
+    // shape before the lip was even added; (2) the lip used cube()
+    // instead of reusing the SAME rounded profile at a wider offset.
+    // Fixed by giving the lip its own edge_wing_2d() call (wider by
+    // lip_width, same fillet_r) instead of a cube -- one continuous
+    // rounded shape, wing then a slightly wider rounded lip layered on
+    // top, no straight-cornered rectangle anywhere.
     if (lip_width > 0 && lip_thickness > 0)
-      translate([-wing_width - lip_width + eps, 0, thickness - lip_thickness])
-        cube([lip_width, span, lip_thickness]);
+      translate([eps, 0, thickness - lip_thickness])
+        mirror([1, 0, 0])
+          linear_extrude(height = lip_thickness)
+            edge_wing_2d(wing_width + lip_width, span, fillet_r);
   }
 }
