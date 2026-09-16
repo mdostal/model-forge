@@ -61,11 +61,12 @@ one by hand.
 `pipeline/bracket-gen/templates/l-bracket.scad`, and most of
 `projects/tinyland-playset-kitchen/` (`oven-tray/oven-tray.scad`,
 `oven-grate/oven-grate-half.scad`, `oven-grate/oven-grate-separated.scad`,
-`baking-sheet/baking-sheet.scad`, `fridge-rack-board/fridge-rack-board.scad`,
-`tests/lip-fit-test.scad`). All tolerance-sweep/comparison test prints
-(dovetail fit tests, the handle peg/recess tests, etc.) live together under
-`projects/tinyland-playset-kitchen/tests/`, separate from the real part
-folders, so they're easy to find as a set. If you build a new template, group its
+`baking-sheet/baking-sheet.scad`, `fridge-rack-board/fridge-rack-board.scad`)
+plus `projects/fitting-tests/lip-fit-test.scad`. All tolerance-sweep/
+comparison test prints (dovetail fit tests, the handle peg/recess tests,
+etc.) live together in their own project, `projects/fitting-tests/`,
+separate from every real part's own folder, so they're easy to find as a
+set. If you build a new template, group its
 parameters into `/* [Section Name] */` blocks the same way — free, and
 it's the difference between "readable code" and "something someone else can
 actually use without asking you first."
