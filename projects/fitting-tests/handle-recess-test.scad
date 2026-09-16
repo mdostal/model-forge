@@ -37,7 +37,7 @@ grip_length = 10; // mm, oversized grip stub above plug_depth -- same bug/fix as
 grip_margin = 4;  // mm added to each side of the grip stub vs. the plug itself
 
 clearances = [-0.3, -0.2, -0.15, -0.1, -0.05, 0];
-step = 20;
+step = 26; // widened 2026-09-16 -- same label-legibility fix as handle-peg-test.scad
 
 // One pocket, opening on the wall's top face, straight-walled (no
 // taper -- this is about bearing-surface fit, not a self-locking
@@ -51,17 +51,22 @@ module pocket_at(x_center, clearance) {
       rounded_rect_2d(w, h, r);
 }
 
+// Labels fixed 2026-09-16, same bug/fix as handle-peg-test.scad: tiny
+// engraved side-notch text is unreadable on FDM -- now embossed, bigger,
+// on the front face, with a real overlap into the wall (not flush) so
+// it actually fuses instead of floating unattached.
 module test_wall() {
   difference() {
     cube([len(clearances) * step, wall_thickness, wall_height]);
     for (i = [0 : len(clearances) - 1])
       pocket_at(i * step + step / 2, clearances[i]);
-    for (i = [0 : len(clearances) - 1])
-      translate([i * step + 3, wall_thickness - 3, wall_height - 4])
-        rotate([90, 0, 0])
-          linear_extrude(height = 0.5)
-            text(str(clearances[i]), size = 3);
   }
+  label_eps = 0.3;
+  for (i = [0 : len(clearances) - 1])
+    translate([i * step + step / 2, label_eps, 5])
+      rotate([90, 0, 0])
+        linear_extrude(height = 0.6 + label_eps)
+          text(str(clearances[i]), size = 5.5, halign = "center", valign = "center");
 }
 
 module test_plug() {
