@@ -12,6 +12,12 @@
 // future hook/rail (see the fold-down hook idea for the dish set).
 use <model-forge/tray.scad> // rounded_rect_2d
 
+/* [Overall scale] */
+scale_factor = 1.0; // [0.25:0.05:4] single multiplier on top of every dimension
+                     // below -- turn the whole part up/down without touching
+                     // individual params. Every size param is still exposed on
+                     // its own too, for reshaping (not just resizing) the part.
+
 /* [Handle] */
 handle_len = 65;    // [20:2:150] mm, length of the round grip section
 handle_r   = 4.5;   // [2:0.25:12] mm, grip radius (constant along its length)
@@ -78,4 +84,5 @@ module spatula() {
   }
 }
 
-spatula();
+scale(scale_factor)
+  spatula();
