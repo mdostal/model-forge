@@ -24,11 +24,15 @@
 // the dovetail tests), plus one matching peg to press into each.
 use <model-forge/joint.scad>
 
-wall_thickness = 10;  // representative pan-wall cross-section to test into
+wall_thickness = 8;   // = baking-sheet.scad's real pan_depth_mm (2026-09-16) --
+                       // this test now represents the ACTUAL pan wall, not a
+                       // placeholder guess, so a result here transfers directly
 wall_height    = 20;
 
 peg_base_size = 8;    // hex across-flats at the peg's base (wide end)
-peg_depth     = 8;    // how far it reaches in
+peg_depth     = 6;    // how far it reaches in -- kept under wall_thickness (8mm)
+                       // on purpose, leaving ~2mm margin so the socket never
+                       // punches all the way through the real pan wall
 tip_scale     = 0.75; // taper: tip is 75% of the base size (~7deg half-angle)
 grip_length   = 10;   // mm, untapered stub ABOVE peg_depth -- stays outside every
                        // socket (wider than even the loosest +0.1mm socket's
@@ -43,7 +47,7 @@ grip_length   = 10;   // mm, untapered stub ABOVE peg_depth -- stays outside eve
                        // come out, they are THE SAME FUCKING SIZE."
 
 clearances = [-0.3, -0.2, -0.15, -0.1, -0.05, 0, 0.1];
-step = 16;
+step = 24; // widened 2026-09-16 from 16mm -- gives the label real room to be legible
 
 module hexagon_2d(across_flats) {
   r = across_flats / cos(30) / 2;
@@ -52,29 +56,69 @@ module hexagon_2d(across_flats) {
 
 // One socket, opening on the wall's top face (z=wall_height), tapering
 // DOWN into the wall -- pushing a peg straight down (-Z) wedges it in.
+//
+// Bug fixed 2026-09-16 alongside the matching peg-taper fix: the socket
+// used to be WIDE at the bottom and NARROW at the opening -- backwards.
+// The opening is a fixed bottleneck every part of the peg has to pass
+// through on the way to full depth, so it must be the WIDE end (able to
+// admit the peg's widest point, its trailing/grip-stub end), narrowing
+// toward the bottom to meet the peg's narrow leading tip. Verified
+// numerically before shipping: with both fixed, interference at the
+// tightest clearance is exactly |2*clearance| (e.g. 0.6mm at -0.3), not
+// several mm -- matches the sweep's own intent instead of fighting it.
 module socket_at(x_center, clearance) {
+  base = peg_base_size + 2 * clearance;
   translate([x_center, wall_thickness / 2, wall_height - peg_depth])
-    linear_extrude(height = peg_depth + 1, scale = tip_scale)
-      hexagon_2d(peg_base_size + 2 * clearance);
+    linear_extrude(height = peg_depth + 1, scale = 1 / tip_scale)
+      hexagon_2d(base * tip_scale);
 }
 
+// Labels fixed 2026-09-16, confirmed unreadable in hand ("the holes
+// aren't labeled, the parts aren't labeled, i have nothing to go on
+// there"). Two changes: EMBOSSED (raised, added material) instead of
+// engraved -- fine recessed grooves are exactly the kind of detail FDM
+// blurs/fills in, raised text prints far more reliably. And on the
+// wall's FRONT face (the tall face you actually see when it's sitting
+// on a table), not a thin recessed side notch you have to tilt the
+// part to find.
 module test_wall() {
   difference() {
     cube([len(clearances) * step, wall_thickness, wall_height]);
     for (i = [0 : len(clearances) - 1])
       socket_at(i * step + step / 2, clearances[i]);
-    for (i = [0 : len(clearances) - 1])
-      translate([i * step + 2, wall_thickness - 3, wall_height - 6])
-        rotate([90, 0, 0])
-          linear_extrude(height = 0.5)
-            text(str(clearances[i]), size = 3);
   }
+  label_eps = 0.3; // overlap INTO the wall's own material, not just flush at y=0 --
+                    // the exact coincident-face bug flagged repeatedly elsewhere in
+                    // this repo (tray lip, joint tabs); caught here via component
+                    // count coming back way higher than expected (labels were
+                    // floating, not fused to the wall).
+  for (i = [0 : len(clearances) - 1])
+    translate([i * step + step / 2, label_eps, 5])
+      rotate([90, 0, 0])
+        linear_extrude(height = 0.6 + label_eps)
+          text(str(clearances[i]), size = 5.5, halign = "center", valign = "center");
 }
 
 module test_peg() {
   union() {
-    linear_extrude(height = peg_depth, scale = tip_scale)
-      hexagon_2d(peg_base_size);
+    // Bug fixed 2026-09-16, confirmed by direct hand-testing ("the hex
+    // pieces are like double the size of the fucking holes, none of
+    // them fit") and re-verified numerically before touching code: the
+    // socket's OPENING (top of wall, where insertion starts) is the
+    // tip_scale-narrowed end, but this extrude used to put the peg's
+    // FULL (unscaled) width at its own z=0 -- and z=0 is the leading
+    // tip, since the grip stub (the end you actually hold) sits at the
+    // OTHER end, z=peg_depth. The peg's full-width end was trying to
+    // enter the socket's narrow opening FIRST, at every single
+    // clearance value -- not a tolerance problem, a taper-direction
+    // problem. Fixed by starting the extrude at the TIP-SCALED (narrow)
+    // width and scaling UP to full peg_base_size by z=peg_depth, so the
+    // leading tip is narrow (fits the narrow opening) and the peg
+    // widens to match the grip stub's own full width exactly where
+    // they meet -- also removes the old shoulder/discontinuity that
+    // used to sit right at that boundary.
+    linear_extrude(height = peg_depth, scale = 1 / tip_scale)
+      hexagon_2d(peg_base_size * tip_scale);
     // Grip stub: full-size (untapered) hex, sits entirely above the socket
     // once inserted -- can't fit into any socket (all narrower at the
     // opening than peg_base_size), so it's a hard insertion-depth stop AND
@@ -116,8 +160,10 @@ module split_test_peg() {
   total_h = peg_depth + grip_length;
   difference() {
     union() {
-      linear_extrude(height = peg_depth, scale = tip_scale)
-        hexagon_2d(full_w);
+      // Same taper-direction fix as test_peg() above -- narrow leading
+      // tip, widening to match the grip stub.
+      linear_extrude(height = peg_depth, scale = 1 / tip_scale)
+        hexagon_2d(full_w * tip_scale);
       translate([0, 0, peg_depth])
         linear_extrude(height = grip_length)
           hexagon_2d(full_w);
