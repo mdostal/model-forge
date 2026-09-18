@@ -36,8 +36,18 @@ outer_height_in = 7;     // fridge cavity height (11.25in width matches the oven
 
 /* [Bars] */
 thickness_mm   = 5.08;
-frame_width_mm = 6.35;  // rail width AND edge-bar wing width
-bar_width_mm   = 10;
+frame_width_mm = 6.35;  // edge-bar wing width ONLY -- the rail's own width is
+                         // rail_width_mm below, decoupled 2026-09-17 so growing the
+                         // rail for a stronger joint doesn't perturb the edge bar's
+                         // already-fixed wing/lip rounding (see edge_fillet_mm below).
+rail_width_mm  = 11;     // [8:0.5:20] mm -- "thicker outside rail" per direct feedback
+                         // (was 6.35mm, same as frame_width_mm, leaving barely 1x
+                         // margin over the old 2.5mm tenon_depth once clearance was
+                         // applied); rack.scad's rack_rail() now asserts this stays
+                         // bigger than tenon_depth_mm+seam_clearance at render time
+bar_width_mm   = 12;     // was 10 -- widened alongside the chunkier tenon below so the
+                         // tenon's tip doesn't eat too much of the bar's own margin,
+                         // and per "spreading the bars a bit would be better"
 gap_width_mm   = 7.6;   // target pitch, same auto-fit logic as grate.scad
 
 /* [Edge bar] */
@@ -56,9 +66,15 @@ lip_width_mm     = 3.05;  // 0.12in, only on the edge bars (short/height edges)
 lip_thickness_mm = 2.5;
 
 /* [Joint] */
-tenon_width_mm = 3.5;
-tenon_depth_mm = 2.5;
-tenon_taper_mm = 0.8;
+// Grown 2026-09-17 from 3.5/2.5/0.8mm -- direct feedback that the small
+// dovetail was "poorly done due to sizing... flex and flimsy" for a
+// joint that gets assembled/disassembled repeatedly. Same taper
+// mechanism (dovetail_tab_2d), just chunkier: more engagement depth,
+// more cross-sectional area to resist bending/flex. seam_clearance is
+// unchanged -- it's a validated print-fit value, not a sizing issue.
+tenon_width_mm = 5;
+tenon_depth_mm = 4.5;
+tenon_taper_mm = 1.2;
 seam_clearance = -0.1;  // validated winning value (dovetail-fit-test-small.scad)
 floor_thickness = 1;
 
@@ -77,7 +93,7 @@ first_offset = frame_width_mm + bar_width_mm / 2; // center of slot/bar 0
 
 module rail() {
   rack_rail(
-    length = outer_w, rail_width = frame_width_mm, thickness = thickness_mm,
+    length = outer_w, rail_width = rail_width_mm, thickness = thickness_mm,
     n_bars = n_bars, bar_pitch = pitch, first_offset = first_offset,
     tenon_width = tenon_width_mm, tenon_depth = tenon_depth_mm, tenon_taper = tenon_taper_mm,
     clearance = seam_clearance, floor_thickness = floor_thickness
@@ -144,14 +160,14 @@ module right_edge_bar() {
 // Laid out separately (not assembled) so each piece can be identified
 // and printed on its own -- the 2 rails at a 45deg diagonal, the bars
 // straight, per the direct request. Each translate clears the previous
-// piece's own extent (frame_width_mm for a rail, thickness/span for the
+// piece's own extent (rail_width_mm for a rail, thickness/span for the
 // bars group) plus a fixed gap, so nothing overlaps regardless of size.
 gap = 20;
 translate([0, 0, 0])
   bottom_rail();
-translate([0, frame_width_mm + gap, 0])
+translate([0, rail_width_mm + gap, 0])
   top_rail();
-translate([0, 2 * (frame_width_mm + gap), 0]) {
+translate([0, 2 * (rail_width_mm + gap), 0]) {
   middle_bars();
   left_edge_bar();
   right_edge_bar();

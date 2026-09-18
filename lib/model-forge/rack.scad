@@ -88,6 +88,15 @@ module rack_rail(
   clearance       = DEFAULT_CLEARANCE,
   floor_thickness = DEFAULT_FLOOR_THICKNESS
 ) {
+  // Bug class fixed 2026-09-17 (same lesson as edge_wing_2d's fillet_r
+  // constraint being documented but never checked against real values):
+  // the mortise pocket's own depth (tenon_depth+clearance) must leave
+  // real material behind it inside rail_width, or the pocket cuts
+  // through the rail's far edge. Direct feedback on the shipped
+  // 3.5/2.5mm tenon: "the dovetails we made for it were poorly done due
+  // to sizing... flex and flimsy" -- checked here at render time instead
+  // of trusting the caller got the proportions right.
+  assert(tenon_depth + clearance < rail_width, str("tenon_depth+clearance (", tenon_depth + clearance, ") must be less than rail_width (", rail_width, ") or the mortise pocket cuts through the rail's far edge"));
   difference() {
     cube([length, rail_width, thickness]);
     for (i = [0 : n_bars - 1])
