@@ -1,10 +1,15 @@
-// Gnome Army -- v1 robotic conversion, STEP 2 of 2.
+// Gnome Army -- OPTIONAL base-cavity tool, not applied to the shipped
+// output/gnome-v1.stl by default as of 2026-09-20. First attempt cut a
+// 100x70mm bay that ate straight through the feet -- direct feedback:
+// "why did we take the feet out? xD Ideally that would stay and I'll
+// build the tank treads and stuff into it and cut as I need." The
+// shipped v1 now keeps the feet/base fully intact (eye sockets only);
+// this file is here as a starting point/reference if a specific cavity
+// size is wanted later, not something to re-run blind.
+//
 // Run gnome-v1-step1-eyes.scad first, export its result as
 // output/gnome-v1-eyes-only.stl, then run this file against that
 // export. See step 1's header for why this is split into 2 passes.
-//
-// Cuts a mounting bay into the underside for a purchased mini
-// tank-tread chassis kit, so the gnome can move.
 
 /* [Base cavity -- mounting bay for a purchased mini tank-tread chassis] */
 // PLACEHOLDER SIZE -- no specific chassis kit purchased yet. Fit inside
