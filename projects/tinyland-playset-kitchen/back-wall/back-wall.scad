@@ -1,27 +1,24 @@
-// Tiny Land back wall -- ribbed replacement for the wood panel.
+// Tiny Land back wall -- printed replacement for the wood panel.
 //
-// Stiffness idea: the user's thick-walled basket came out "pretty damn
-// sturdy," so go thicker than the 3mm wood -- but not SOLID thick (an
-// 8-9mm solid panel this size is ~1.5kg of plastic). Bending stiffness
-// scales with depth cubed, so a thin front skin + a back rib grid gets
-// most of the stiffness of a solid thick panel at a fraction of the
-// mass. A full-depth perimeter band and full-depth seam bands give the
-// edges and joints real material. The EDGES that sit in the kitchen's
-// grooves step down to a thin tongue the same thickness as the old
-// wood, so it drops into the existing slots.
+// The original is a SOLID 2mm wood panel slid into grooves. This keeps
+// that: a solid panel, just a bit thicker than the wood for stiffness
+// (panel_thickness, default 3.5mm -- stiffness goes with thickness
+// cubed, so 3.5mm is ~5x the 2mm wood), stepping down to a 2mm tongue
+// at the edges that slide into the existing grooves. User direction
+// (2026-09-25): "do the small slot and expand a bit, but we are NOT
+// making this a giant 12mm one." An earlier draft here used a 9mm
+// ribbed panel -- rejected as way overbuilt for a toy-kitchen wall.
 //
 // Layout: X = width (17.5in), Y = height (13.25in), Z = thickness.
 // z=0 is the FRONT face (the side you see inside the kitchen). Print
-// front-face-down: smooth PEI-textured front, ribs rise off the bed, no
-// supports. The tongue is flush with the front face so the visible
-// surface sits exactly where the old wood's did; the extra depth goes
-// backward, toward the room wall.
+// front-face-down, no supports. The tongue is flush with the front
+// face so the visible surface sits exactly where the old wood's did;
+// the extra thickness goes backward, toward the room wall.
 //
 // 17.5 x 13.25in exceeds the 256mm bed both ways -> 2x2 segments,
-// joined by full-depth dovetails (lib/model-forge/joint.scad) inside
-// full-depth seam bands. Joints assemble by pressing one segment DOWN
-// onto its neighbor (tabs are extruded through Z), then resist being
-// pulled apart in-plane.
+// joined by dovetails through the full panel thickness
+// (lib/model-forge/joint.scad). Joints assemble by pressing one segment
+// DOWN onto its neighbor, then resist being pulled apart in-plane.
 //
 // part = "preview"  assembled, for looking at
 //        "seg00" / "seg10" / "seg01" / "seg11"   print segments (x,y index)
@@ -48,23 +45,18 @@ tongue_right  = true;
 tongue_bottom = true;
 tongue_top    = false;
 
-/* [Stiffness] */
-depth   = 9;    // [4:0.5:16] mm total thickness at the ribs/bands
-skin    = 2.0;  // [1.2:0.2:4] mm front skin
-rib_w   = 2.0;  // [1.2:0.2:4] mm
-rib_pitch = 40; // [20:5:80] mm grid spacing
-band_w  = 10;   // [6:1:20] mm full-depth perimeter band
+/* [Thickness] */
+depth = 3.5; // [2:0.25:5] mm solid panel thickness -- 2 = same as the wood
 
 /* [Joints] */
-seam_band = 14;      // mm full-depth band each side of a seam
 tab_width = 15;
 tab_depth = 6;
 tab_taper = 2;
 // -0.1 is the proven value for THIS dovetail (15mm tabs, 6 deep, 2
 // taper): the back-wall interference sweep (fitting-tests/
 // dovetail-fit-test.scad) came back "-0.1 pretty solid, -0.15 possible
-// but a bit of a mallet" (2026-09-12). That sweep was 3mm thick; these
-// joints run the full 9mm depth, which section_test covers.
+// but a bit of a mallet" (2026-09-12). That sweep was 3mm thick -- right in
+// line with this panel.
 joint_clearance = -0.1;
 tab_margin = 20;     // keep tabs away from perimeter corners and the seam crossing
 
@@ -84,34 +76,6 @@ module body_2d() {
   translate([bx0, by0]) square([bx1 - bx0, by1 - by0]);
 }
 
-module ribs_2d() {
-  intersection() {
-    body_2d();
-    union() {
-      for (x = [bx0 + rib_pitch : rib_pitch : bx1 - 1])
-        translate([x - rib_w / 2, by0]) square([rib_w, by1 - by0]);
-      for (y = [by0 + rib_pitch : rib_pitch : by1 - 1])
-        translate([bx0, y - rib_w / 2]) square([bx1 - bx0, rib_w]);
-    }
-  }
-}
-
-module full_depth_2d() {
-  // perimeter band + both seam bands + ribs
-  difference() {
-    body_2d();
-    offset(delta = -band_w) body_2d();
-  }
-  intersection() {
-    body_2d();
-    union() {
-      translate([sx - seam_band, by0]) square([2 * seam_band, by1 - by0]);
-      translate([bx0, sy - seam_band]) square([bx1 - bx0, 2 * seam_band]);
-    }
-  }
-  ribs_2d();
-}
-
 module tongues() {
   // Flush with the front face (z=0). Spans the body's own edge length,
   // so corners where two tongued edges meet are left notched, the way a
@@ -124,9 +88,7 @@ module tongues() {
 
 module full_wall() {
   union() {
-    linear_extrude(height = skin) body_2d();
-    // overlap into the skin so ribs/bands fuse instead of sitting on a coincident face
-    translate([0, 0, skin - 0.2]) linear_extrude(height = depth - skin + 0.2) full_depth_2d();
+    linear_extrude(height = depth) body_2d();
     tongues();
   }
 }
@@ -170,14 +132,13 @@ module segment(ix, iy) {
 // "Print one snappable small section to proof it fits well, then go
 // full tilt at the whole thing" (user, 2026-09-11). This is that: a
 // window cut straight out of the REAL segments -- where the vertical
-// seam meets the bottom edge -- so it carries one real full-depth
+// seam meets the bottom edge -- so it carries one real
 // dovetail AND the real 2mm tongue. Two pieces, ~90x70mm each side.
 //
 // HOW TO USE:
 // 1. Press the tab piece (left) down into the slot piece (right). Firm
 //    hand pressure to seat, no wiggle once seated = the full wall's
-//    joints are good. Won't seat at 9mm depth -> set joint_clearance
-//    to -0.05; loose -> -0.15.
+//    joints are good (same -0.1 fit your 3mm sweep already proved).
 // 2. Slide the assembled section's bottom edge into the kitchen's real
 //    groove. The tongue should slide in snug without forcing. Note
 //    whether the thick body's shoulder stops against the post before
