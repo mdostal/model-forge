@@ -25,23 +25,24 @@
 //
 // part = "preview"  assembled, for looking at
 //        "seg00" / "seg10" / "seg01" / "seg11"   print segments (x,y index)
-//        "coupons" tongue-thickness sweep + one joint pair -- PRINT THIS FIRST
+//        "section_test" a real corner section: one joint + the 2mm tongue -- PRINT THIS FIRST
 use <model-forge/joint.scad>
 
-part = "preview"; // [preview, seg00, seg10, seg01, seg11, coupons]
+part = "preview"; // [preview, seg00, seg10, seg01, seg11, section_test]
 
 /* [Overall size -- the old wood panel's measured outer size] */
 IN = 25.4;
 overall_w = 17.5 * IN;
 overall_h = 13.25 * IN;
 
-/* [Slot fit -- MEASURE THE OLD WOOD PANEL'S THICKNESS WITH CALIPERS] */
-// Never actually measured -- 3mm was assumed on every earlier back-wall
-// file. Caliper the wood panel, set slot_thickness to it, then use the
-// coupon sweep to pick the tongue that slides in snug.
-slot_thickness = 3.0;   // [2:0.05:6] mm, the old wood's thickness
-tongue_fit = -0.2;      // [-0.6:0.05:0.2] mm added to slot_thickness for the printed tongue (negative = slip fit)
-tongue_depth = 7;       // [3:0.5:15] mm, how far the tongue reaches into the groove -- also MEASURE
+/* [Slot fit] */
+// The wood panel has "a small 2mm insert around it similar to the
+// rest" (user, 2026-09-12) -- the edge that sits in the groove is 2mm.
+// The earlier back-wall test files used 3mm as a placeholder; this is
+// the real number.
+slot_thickness = 2.0;   // [1.5:0.05:4] mm, the wood's inserted edge
+tongue_fit = 0;         // [-0.4:0.05:0.2] mm added to slot_thickness for the printed tongue
+tongue_depth = 7;       // [3:0.5:15] mm, how far the tongue reaches into the groove -- not measured yet, confirm with section_test
 tongue_left   = true;
 tongue_right  = true;
 tongue_bottom = true;
@@ -59,7 +60,12 @@ seam_band = 14;      // mm full-depth band each side of a seam
 tab_width = 15;
 tab_depth = 6;
 tab_taper = 2;
-joint_clearance = -0.1; // validated on the small rack dovetails; this joint is DEEPER -- confirm with the coupon
+// -0.1 is the proven value for THIS dovetail (15mm tabs, 6 deep, 2
+// taper): the back-wall interference sweep (fitting-tests/
+// dovetail-fit-test.scad) came back "-0.1 pretty solid, -0.15 possible
+// but a bit of a mallet" (2026-09-12). That sweep was 3mm thick; these
+// joints run the full 9mm depth, which section_test covers.
+joint_clearance = -0.1;
 tab_margin = 20;     // keep tabs away from perimeter corners and the seam crossing
 
 tongue_t = slot_thickness + tongue_fit;
@@ -160,52 +166,35 @@ module segment(ix, iy) {
   }
 }
 
-// ---- coupons (print these first, ~20-30 min) ----
+// ---- section test (print this first) ----
+// "Print one snappable small section to proof it fits well, then go
+// full tilt at the whole thing" (user, 2026-09-11). This is that: a
+// window cut straight out of the REAL segments -- where the vertical
+// seam meets the bottom edge -- so it carries one real full-depth
+// dovetail AND the real 2mm tongue. Two pieces, ~90x70mm each side.
+//
 // HOW TO USE:
-// 1. Tongue strips: slide each into the kitchen's real groove. Pick the
-//    thinnest one that does NOT wobble. Its label is the tongue_t you
-//    want -> set tongue_fit = (that number) - slot_thickness.
-//    Also check the strip's shoulder bottoms out -- if the groove is
-//    deeper than tongue_depth, the body will hit the post first; if
-//    shallower, the tongue won't fully seat. Adjust tongue_depth.
-// 2. Joint pair: press the tab block DOWN onto the slot block. You want
-//    firm hand pressure to seat and no in-plane wiggle once seated.
-//    Won't go in -> raise joint_clearance toward 0. Loose -> lower it.
-coupon_offsets = [-0.4, -0.2, 0, 0.2];
+// 1. Press the tab piece (left) down into the slot piece (right). Firm
+//    hand pressure to seat, no wiggle once seated = the full wall's
+//    joints are good. Won't seat at 9mm depth -> set joint_clearance
+//    to -0.05; loose -> -0.15.
+// 2. Slide the assembled section's bottom edge into the kitchen's real
+//    groove. The tongue should slide in snug without forcing. Note
+//    whether the thick body's shoulder stops against the post before
+//    the tongue bottoms out (tongue_depth too long -- shorten it) or the
+//    tongue bottoms out with a gap at the shoulder (fine) / won't fully
+//    seat (too thick -- lower tongue_fit by 0.1).
+section_w = 45;  // mm each side of the seam
+section_h = 70;  // mm up from the bottom edge -- clears the lowest seam tab (spans ~y40-60)
 
-module tongue_coupon(t) {
-  bw = 40; bd = 24;
-  union() {
-    translate([0, tongue_depth, 0]) cube([bw, bd, depth]);
-    cube([bw, tongue_depth + 0.3, t]);
-    // label embossed on the back face, overlapping into the block so it fuses
-    translate([bw / 2, tongue_depth + bd / 2, depth - 0.3])
-      linear_extrude(height = 1.0)
-        text(str(t), size = 7, halign = "center", valign = "center");
-  }
+module section_window() {
+  translate([sx - section_w, -1, -1]) cube([2 * section_w, section_h + 1, depth + 2]);
 }
 
-module joint_coupon() {
-  w = 60; h = 40;
-  // tab block
-  union() {
-    cube([w, h, depth]);
-    translate([w, h / 2, 0]) rotate(-90) linear_extrude(height = depth)
-      dovetail_tabs_2d(edge_length = h - 10, tab_width = tab_width, tab_depth = tab_depth, taper = tab_taper);
-  }
-  // slot block
-  translate([w + tab_depth + tab_taper + 20, 0, 0])
-    difference() {
-      cube([w, h, depth]);
-      translate([0, h / 2, -1]) rotate(-90) linear_extrude(height = depth + 2)
-        dovetail_tabs_2d(edge_length = h - 10, tab_width = tab_width, tab_depth = tab_depth, taper = tab_taper, clearance = joint_clearance);
-    }
-}
-
-module coupons() {
-  for (i = [0 : len(coupon_offsets) - 1])
-    translate([i * 48, 0, 0]) tongue_coupon(slot_thickness + coupon_offsets[i]);
-  translate([0, 50, 0]) joint_coupon();
+module section_test() {
+  intersection() { segment(0, 0); section_window(); }
+  // slot piece, pulled apart so the two print as separate parts
+  translate([25, 0, 0]) intersection() { segment(1, 0); section_window(); }
 }
 
 // ---- output ----
@@ -216,4 +205,4 @@ if (part == "preview") {
 else if (part == "seg10") segment(1, 0);
 else if (part == "seg01") segment(0, 1);
 else if (part == "seg11") segment(1, 1);
-else if (part == "coupons") coupons();
+else if (part == "section_test") section_test();
