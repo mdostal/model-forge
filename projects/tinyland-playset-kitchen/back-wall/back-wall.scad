@@ -22,31 +22,43 @@
 //
 // part = "preview"  assembled, for looking at
 //        "seg00" / "seg10" / "seg01" / "seg11"   print segments (x,y index)
-//        "section_test" a real corner section: one joint + the 2mm tongue -- PRINT THIS FIRST
+//
+// TEST PLAN (user, 2026-09-25): print the LEFT HALF first -- seg00
+// (bottom-left) + seg01 (top-left), two separate plates. That's the full
+// floor-to-ceiling height with real grooves on left/top/bottom, the real
+// horizontal snap seam, and a harsher sturdiness test than the finished
+// wall (its right edge is free). It's also half the final wall, so if
+// it passes, print seg10 + seg11 and it's done -- no throwaway test.
 use <model-forge/joint.scad>
 
-part = "preview"; // [preview, seg00, seg10, seg01, seg11, section_test]
+part = "preview"; // [preview, seg00, seg10, seg01, seg11]
 
-/* [Overall size -- the old wood panel's measured outer size] */
+/* [Size] */
+// 13.25 x 17.5in is the VISIBLE wall (user, 2026-09-11). The panel
+// reaches further into the grooves on each grooved edge -- "it goes up
+// by like a .25 inch spread among the 2 grooves at most" (user,
+// 2026-09-25). overall_w/h below = visible + tongues.
 IN = 25.4;
-overall_w = 17.5 * IN;
-overall_h = 13.25 * IN;
+visible_w = 17.5 * IN;
+visible_h = 13.25 * IN;
 
 /* [Slot fit] */
-// The wood panel has "a small 2mm insert around it similar to the
-// rest" (user, 2026-09-12) -- the edge that sits in the groove is 2mm.
-// The earlier back-wall test files used 3mm as a placeholder; this is
-// the real number.
-slot_thickness = 2.0;   // [1.5:0.05:4] mm, the wood's inserted edge
-tongue_fit = 0;         // [-0.4:0.05:0.2] mm added to slot_thickness for the printed tongue
-tongue_depth = 7;       // [3:0.5:15] mm, how far the tongue reaches into the groove -- not measured yet, confirm with section_test
+// Groove edge is 2mm: the wood has "a small 2mm insert around it"
+// (user, 2026-09-12). Groove depth can't be calipered, but it's "about
+// the same as the grooves for the side pieces we did" -- the oven lip
+// that fit perfectly in the lip test was 0.12in (3.05mm) wide, so the
+// tongue reaches 3.05mm per edge: 2 grooves = 0.24in, inside the
+// "0.25in at most" spread.
+slot_thickness = 2.0;   // [1.5:0.05:4] mm
+tongue_fit = 0;         // [-0.4:0.05:0.2] mm added to slot_thickness
+tongue_depth = 3.05;    // [1:0.25:8] mm per grooved edge
 tongue_left   = true;
 tongue_right  = true;
 tongue_bottom = true;
-tongue_top    = false;
+tongue_top    = true;
 
 /* [Thickness] */
-depth = 3.5; // [2:0.25:5] mm solid panel thickness -- 2 = same as the wood
+depth = 5; // [2:0.25:9] mm solid panel thickness -- 2 = same as the wood; 5mm ~16x the wood's stiffness, ~0.9kg whole wall
 
 /* [Joints] */
 tab_width = 15;
@@ -66,6 +78,9 @@ tl = tongue_left   ? tongue_depth : 0;
 tr = tongue_right  ? tongue_depth : 0;
 tb = tongue_bottom ? tongue_depth : 0;
 tt = tongue_top    ? tongue_depth : 0;
+
+overall_w = visible_w + tl + tr;
+overall_h = visible_h + tb + tt;
 
 bx0 = tl; bx1 = overall_w - tr;
 by0 = tb; by1 = overall_h - tt;
@@ -128,36 +143,6 @@ module segment(ix, iy) {
   }
 }
 
-// ---- section test (print this first) ----
-// "Print one snappable small section to proof it fits well, then go
-// full tilt at the whole thing" (user, 2026-09-11). This is that: a
-// window cut straight out of the REAL segments -- where the vertical
-// seam meets the bottom edge -- so it carries one real
-// dovetail AND the real 2mm tongue. Two pieces, ~90x70mm each side.
-//
-// HOW TO USE:
-// 1. Press the tab piece (left) down into the slot piece (right). Firm
-//    hand pressure to seat, no wiggle once seated = the full wall's
-//    joints are good (same -0.1 fit your 3mm sweep already proved).
-// 2. Slide the assembled section's bottom edge into the kitchen's real
-//    groove. The tongue should slide in snug without forcing. Note
-//    whether the thick body's shoulder stops against the post before
-//    the tongue bottoms out (tongue_depth too long -- shorten it) or the
-//    tongue bottoms out with a gap at the shoulder (fine) / won't fully
-//    seat (too thick -- lower tongue_fit by 0.1).
-section_w = 45;  // mm each side of the seam
-section_h = 70;  // mm up from the bottom edge -- clears the lowest seam tab (spans ~y40-60)
-
-module section_window() {
-  translate([sx - section_w, -1, -1]) cube([2 * section_w, section_h + 1, depth + 2]);
-}
-
-module section_test() {
-  intersection() { segment(0, 0); section_window(); }
-  // slot piece, pulled apart so the two print as separate parts
-  translate([25, 0, 0]) intersection() { segment(1, 0); section_window(); }
-}
-
 // ---- output ----
 if (part == "preview") {
   color("white") for (ix = [0, 1], iy = [0, 1])
@@ -166,4 +151,3 @@ if (part == "preview") {
 else if (part == "seg10") segment(1, 0);
 else if (part == "seg01") segment(0, 1);
 else if (part == "seg11") segment(1, 1);
-else if (part == "section_test") section_test();
