@@ -39,9 +39,13 @@ part = "preview"; // [preview, seg00, seg10, seg01, seg11]
 // little divot ridges to be that size"). An earlier version added the
 // tongues on top of these numbers; that came out ~6mm too big each way
 // and stretched the playset apart trying to fit.
+// Fit strips (2026-09-27): "damn near perfect." One dimension came in
+// "right at," the other slightly snug, so fit_trim takes a tiny sliver
+// off both for play when assembled -- kept deliberately small.
 IN = 25.4;
-overall_w = 17.5 * IN;
-overall_h = 13.25 * IN;
+fit_trim = 1.0; // [0:0.25:3] mm off each overall dimension
+overall_w = 17.5 * IN - fit_trim;
+overall_h = 13.25 * IN - fit_trim;
 
 /* [Slot fit] */
 // Groove edge is 2mm: the wood has "a small 2mm insert around it"
@@ -52,7 +56,10 @@ overall_h = 13.25 * IN;
 // "0.25in at most" spread.
 slot_thickness = 2.0;   // [1.5:0.05:4] mm
 tongue_fit = 0;         // [-0.4:0.05:0.2] mm added to slot_thickness
-tongue_depth = 3.05;    // [1:0.25:8] mm per grooved edge
+// Fit strips (2026-09-27): the thick body rubbed the groove edges top
+// and bottom. Fix per the user: DON'T lengthen the board -- pull the
+// full-thickness body in so the 2mm tab reaches further. 3.05 -> 5mm.
+tongue_depth = 5;       // [1:0.25:10] mm per grooved edge
 tongue_left   = true;
 tongue_right  = true;
 tongue_bottom = true;
