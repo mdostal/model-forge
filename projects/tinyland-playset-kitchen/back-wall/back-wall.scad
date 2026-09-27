@@ -34,13 +34,14 @@ use <model-forge/joint.scad>
 part = "preview"; // [preview, seg00, seg10, seg01, seg11]
 
 /* [Size] */
-// 13.25 x 17.5in is the VISIBLE wall (user, 2026-09-11). The panel
-// reaches further into the grooves on each grooved edge -- "it goes up
-// by like a .25 inch spread among the 2 grooves at most" (user,
-// 2026-09-25). overall_w/h below = visible + tongues.
+// 13.25 x 17.5in is the FULL panel, INCLUDING the 2mm insert edges that
+// sit in the grooves (user, 2026-09-27: "i need the width WITH those
+// little divot ridges to be that size"). An earlier version added the
+// tongues on top of these numbers; that came out ~6mm too big each way
+// and stretched the playset apart trying to fit.
 IN = 25.4;
-visible_w = 17.5 * IN;
-visible_h = 13.25 * IN;
+overall_w = 17.5 * IN;
+overall_h = 13.25 * IN;
 
 /* [Slot fit] */
 // Groove edge is 2mm: the wood has "a small 2mm insert around it"
@@ -64,12 +65,12 @@ depth = 5; // [2:0.25:9] mm solid panel thickness -- 2 = same as the wood; 5mm ~
 tab_width = 15;
 tab_depth = 6;
 tab_taper = 2;
-// -0.1 is the proven value for THIS dovetail (15mm tabs, 6 deep, 2
-// taper): the back-wall interference sweep (fitting-tests/
-// dovetail-fit-test.scad) came back "-0.1 pretty solid, -0.15 possible
-// but a bit of a mallet" (2026-09-12). That sweep was 3mm thick -- right in
-// line with this panel.
-joint_clearance = -0.1;
+// History: -0.1 was proven on the 3mm back-wall sweep (fitting-tests/
+// dovetail-fit-test.scad, 2026-09-12: "-0.1 pretty solid, -0.15 a bit
+// of a mallet"). At this panel's 5mm thickness there's ~67% more
+// contact, and -0.1 could only be seated by setting it down and
+// stepping on it (user, 2026-09-27). Eased to -0.05 for hand assembly.
+joint_clearance = -0.05;
 tab_margin = 20;     // keep tabs away from perimeter corners and the seam crossing
 
 tongue_t = slot_thickness + tongue_fit;
@@ -78,9 +79,6 @@ tl = tongue_left   ? tongue_depth : 0;
 tr = tongue_right  ? tongue_depth : 0;
 tb = tongue_bottom ? tongue_depth : 0;
 tt = tongue_top    ? tongue_depth : 0;
-
-overall_w = visible_w + tl + tr;
-overall_h = visible_h + tb + tt;
 
 bx0 = tl; bx1 = overall_w - tr;
 by0 = tb; by1 = overall_h - tt;
