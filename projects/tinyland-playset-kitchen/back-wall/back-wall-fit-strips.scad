@@ -11,25 +11,19 @@
 // exactly what the full plates will print -- change back-wall.scad and
 // the strips follow.
 //
-// Layout: the H and V bands CROSS inside the bottom-left segment, so
-// that piece is a "+" (seg00), and the right arm (seg10) and top arm
-// (seg01) snap onto it. Assembled, it's one skeleton cross spanning the
-// full 17.5in width AND full 13.25in height, seated in all four
-// grooves at once, through both seam types. 3 pieces, one plate. The
-// top-right segment isn't touched -- its joints use identical tab
-// geometry to the two tested here.
+//   H strip: full 17.5in width, 30mm tall, left + right inserts, split
+//            at the vertical seam with one real dovetail -> 2 pieces
+//   V strip: full 13.25in height, 30mm wide, top + bottom inserts, split
+//            at the horizontal seam with one real dovetail -> 2 pieces
 //
 // HOW TO USE:
-// 1. Snap the right arm and the top arm onto the "+" by hand. Firm
-//    pressure, no stepping on it, no wiggle once seated = the -0.05
-//    joint is right.
-// 2. Fit the assembled cross into the playset the way the wall goes
-//    in: left/right ends in the side grooves, top/bottom ends in the
-//    top/bottom grooves. It should seat snug everywhere without pushing
-//    the playset apart, and not rattle.
-// 3. Too tight or loose in either direction -> tell me roughly how
-//    much. It's one number (overall_w / overall_h), and the strips and
-//    the full plates both update from it.
+// 1. Press each pair together by hand. Firm pressure, no stepping on it,
+//    no wiggle once seated = the -0.05 joint is right.
+// 2. Slide the assembled H strip across the opening into the side
+//    grooves, and the V strip up into the top + bottom grooves. Each
+//    should go in snug without pushing the playset apart, and not rattle.
+// 3. Too tight across/up -> tell me roughly how much; loose -> same.
+//    It's one number (overall_w / overall_h) either way.
 include <back-wall.scad>
 part = "none"; // silence back-wall.scad's own output; only the strips below print
 
@@ -55,11 +49,14 @@ v_band_x = (bx0 + sx) / 2 + hc[floor((len(hc) - 1) / 2)];
 module h_band() { translate([-1, h_band_y - strip / 2, -1]) cube([overall_w + 2, strip, depth + 2]); }
 module v_band() { translate([v_band_x - strip / 2, -1, -1]) cube([strip, overall_h + 2, depth + 2]); }
 
-// Piece 1: the "+" from seg00 -- origin-aligned, bbox ~228 x 174.
-intersection() { segment(0, 0); union() { h_band(); v_band(); } }
-// Piece 2: right arm from seg10, above the "+".
-translate([-sx, 180 - (h_band_y - strip / 2), 0])
+gap = 8;
+// Row 1-2: H strip halves, moved to y=0 / next row.
+translate([0, -(h_band_y - strip / 2), 0])
+  intersection() { segment(0, 0); h_band(); }
+translate([-sx, -(h_band_y - strip / 2) + strip + gap, 0])
   intersection() { segment(1, 0); h_band(); }
-// Piece 3: top arm from seg01, laid down along X (rotate -90: (x,y) -> (y,-x)).
-translate([-sy, 218 + (v_band_x + strip / 2), 0]) rotate([0, 0, -90])
+// Row 3-4: V strip halves, laid down along X (rotate -90: (x,y) -> (y,-x)).
+translate([0, 2 * (strip + gap) + (v_band_x + strip / 2), 0]) rotate([0, 0, -90])
+  intersection() { segment(0, 0); v_band(); }
+translate([-sy, 3 * (strip + gap) + (v_band_x + strip / 2), 0]) rotate([0, 0, -90])
   intersection() { segment(0, 1); v_band(); }
