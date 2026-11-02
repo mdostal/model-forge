@@ -178,6 +178,52 @@ module icon_eraser() {
     translate([-5.6, -8]) square([1.4, 16]);
   }
 }
+module icon_marker() {
+  rotate(-35) difference() {
+    union() {
+      translate([-5, -6]) rrect(10, 19, 2);
+      polygon([[-3.5, -5], [3.5, -5], [1.2, -13], [-1.2, -13]]);
+    }
+    translate([-6, 5]) square([12, 1.4]);
+  }
+}
+module icon_glue_bottle() {
+  union() {
+    translate([-8, -12]) rrect(16, 16, 3);
+    polygon([[-5, 3], [5, 3], [2.5, 8], [-2.5, 8]]);
+    polygon([[-2.5, 7], [2.5, 7], [0.8, 13], [-0.8, 13]]);
+  }
+}
+module icon_glue_stick() {
+  union() {
+    translate([-6, -12]) rrect(12, 14, 1.5);
+    translate([-4.5, 3.4]) rrect(9, 8.8, 2.4);
+  }
+}
+module icon_box_base() { translate([-11, -12]) rrect(22, 13, 1.5); }
+module icon_colored_pencil_box() {
+  union() {
+    icon_box_base();
+    for (i = [0:4]) let (x = -8 + 4*i)
+      polygon([[x - 1.5, 0], [x + 1.5, 0], [x + 1.5, 6], [x, 11], [x - 1.5, 6]]);
+  }
+}
+module icon_crayon_box() {
+  union() {
+    icon_box_base();
+    for (i = [0:3]) let (x = -7.5 + 5*i)
+      polygon([[x - 2, 0], [x + 2, 0], [x + 2, 5], [x + 0.8, 10], [x - 0.8, 10], [x - 2, 5]]);
+  }
+}
+module icon_marker_box() {
+  union() {
+    icon_box_base();
+    for (i = [0:2]) translate([-6.5 + 6.5*i - 2.5, 0]) rrect(5, 10, 2);
+  }
+}
+module icon_star() {
+  polygon([for (i = [0:9]) let (r = i % 2 == 0 ? 11 : 4.8, a = 90 + i*36) [r*cos(a), r*sin(a)]]);
+}
 module cut_face(cx, y, z) {
   translate([cx, y, z]) rotate([90, 0, 0]) translate([0, 0, -engrave])
     linear_extrude(engrave + 1) children();
@@ -211,10 +257,23 @@ module organizer() {
     well(tray_x, y_tray, tray_w, tray_row_t, front_h, tray_depth);
 
     if (show_icons) {
+      // Deep section labels, roughly above the slots they describe.
       z_back = (mid_h + back_h)/2 - 1;
-      cut_face(outer_wall + pencil_block/2, step_back, z_back) scale(0.85) icon_pencil();
-      cut_face(scissor_x + scissor_w/2, step_back, z_back) scale(0.85) icon_scissors();
+      cut_face(outer_wall + pencil_block*0.22, step_back, z_back) scale(0.8) icon_pencil();
+      cut_face(outer_wall + pencil_box_w*0.68, step_back, z_back) scale(0.8) icon_colored_pencil_box();
+      cut_face(total_w*0.5, step_back, z_back) scale(0.8) icon_marker_box();
+      cut_face(crayon_x + crayon_box_w*0.26, step_back, z_back) scale(0.8) icon_crayon_box();
+      cut_face(scissor_x + scissor_w/2, step_back, z_back) scale(0.8) icon_scissors();
+
+      // Medium section labels
+      z_mid = (front_h + mid_h)/2 - 1;
+      cut_face(outer_wall + bottle_w/2, step_mid, z_mid) scale(0.65) icon_glue_bottle();
+      cut_face(marker_x0 + marker_pitch*1.5, step_mid, z_mid) scale(0.65) icon_marker();
+      cut_face((stick_x1 + stick_x2)/2, step_mid, z_mid) scale(0.65) icon_glue_stick();
+
+      // Tray labels
       cut_face(outer_wall + eraser_w/2, 0, front_h/2) scale(0.6) icon_eraser();
+      cut_face(tray_x + tray_w/2, 0, front_h/2) scale(0.6) icon_star();
     }
 
     if (len(name) > 0)
