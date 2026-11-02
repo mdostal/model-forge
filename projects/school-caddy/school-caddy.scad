@@ -50,6 +50,8 @@ inner_wall = 3;   // [2:0.5:5]
 floor_t = 4;      // [2:0.5:6]
 lip_out = 10;     // [6:1:16] set 0 for no lips
 lip_tall = 14;    // [10:1:24]
+lip_len = 70;     // [50:1:120] front-to-back length, about one small hand wide
+lip_center_y = 94; // [50:1:150] keep near the loaded balance point, front to back
 
 /* [Personalize] */
 name = "";          // engraved on the back, empty for none
@@ -134,19 +136,25 @@ module hole(cx, cy, dia, z_top, depth) {
   well(cx - dia/2, cy - dia/2, dia, dia, z_top, depth, dia/2, 0.6);
 }
 
-// Finger lip on each end of the deep section. 45 degree underside, no supports.
+// Finger lip on each end, centered near the loaded balance point and kept high
+// so the grip stays above that point. A short side wall carries the part of the
+// lip that reaches past the deep section. 45 degree underside, no supports.
 module lips() {
   if (lip_out > 0) {
-    y0 = step_back + corner_r;
-    lip_d = total_d - step_back - 2*corner_r;
-    for (side = [0, 1]) intersection() {
-      translate([side ? total_w - 1 : -lip_out, y0, 0]) linear_extrude(back_h)
-        rrect(lip_out + 1, lip_d, 5);
-      translate([side ? total_w : 0, 0, 0]) mirror([side ? 0 : 1, 0, 0])
-        rotate([90, 0, 0]) mirror([0, 0, 1]) linear_extrude(total_d)
-          polygon([[-1, back_h - lip_tall - 1], [0, back_h - lip_tall],
-                   [lip_out, back_h - lip_tall + lip_out],
-                   [lip_out, back_h - 1.5], [lip_out - 1.5, back_h], [-1, back_h]]);
+    y0 = lip_center_y - lip_len/2;
+    for (side = [0, 1]) {
+      intersection() {
+        translate([side ? total_w - 1 : -lip_out, y0, 0]) linear_extrude(back_h)
+          rrect(lip_out + 1, lip_len, 5);
+        translate([side ? total_w : 0, 0, 0]) mirror([side ? 0 : 1, 0, 0])
+          rotate([90, 0, 0]) mirror([0, 0, 1]) linear_extrude(total_d)
+            polygon([[-1, back_h - lip_tall - 1], [0, back_h - lip_tall],
+                     [lip_out, back_h - lip_tall + lip_out],
+                     [lip_out, back_h - 1.5], [lip_out - 1.5, back_h], [-1, back_h]]);
+      }
+      if (y0 < step_back + corner_r)
+        translate([side ? total_w - outer_wall : 0, y0, mid_h - 6]) rotate([90, 0, 90])
+          linear_extrude(outer_wall) rrect(step_back + corner_r - y0, back_h - mid_h + 6, 5);
     }
   }
 }
