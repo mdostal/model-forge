@@ -22,7 +22,7 @@ The default font is Arial Rounded MT Bold, so set `font_name` if your system doe
 
 ## Printing
 
-Print upright with no supports. On a 256 mm bed, the 250 mm width leaves no room for a brim. A Bambu X1C slice at 0.20 mm, 2 walls, and 15% infill in PLA estimates 8 h 38 min and 403 g.
+Print upright with no supports. On a 256 mm bed, the 250 mm width leaves no room for a brim. A Bambu X1C slice at 0.20 mm, 2 walls, and 15% infill in PLA estimates 8 h 47 min and 405 g.
 
 ## Sizes
 
