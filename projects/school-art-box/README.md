@@ -1,31 +1,53 @@
 # School art box
 
-A lay-flat supply box with a hinged lid and a click latch, so a child's supplies stay shut in a classroom cubby.
+A lay-flat supply box with a hinged lid and a click latch, so a child's supplies stay shut in a classroom cubby. A separate lift-out insert tray gives every supply its own section.
 
-- **Front channel:** loose pencils and markers.
-- **Main bay:** a 24-count crayon box, 24-count colored pencil box, glue bottle, scissors, 2 glue sticks and an eraser.
-- **Lid:** engraved name (optional) and picture icons. A flexing tab clicks over a bump on the base. Pull the tab's lip outward to open.
+- **Box:** a hinged lid with an engraved name (optional) and picture icons. A flexing tab clicks over a bump on the base. Pull the tab's lip outward to open.
+- **Insert tray, a separate print:** eight sections, front to back:
 
-The default size is 242 x 218 x 70 mm closed, 229 mm front to back including the hinge.
+  | Left | Right |
+  |---|---|
+  | 8 markers | spare spot |
+  | 8 pencils | spare spot |
+  | glue bottle, with scissors on top | eraser |
+  | crayon and colored pencil boxes | 2 glue sticks |
+
+  Each section has a picture on its floor. Lift the tray out by the tabs on each end.
+
+The default size is 236 x 238 x 70 mm closed, 248 mm front to back including the hinge. The width is kept under 237 mm so the base and lid miss the Bambu X1C's corner keep-out zone.
 
 ## Make your own
 
-Open `art-box.scad` in OpenSCAD and use the Customizer. The inside size, walls, lid fit, hinge, latch and name are all variables.
+Open `art-box.scad` in OpenSCAD and use the Customizer. These are all variables:
+
+- The inside size, walls, lid fit, hinge, latch and name.
+- Every insert row depth and section width (`markers_row`, `markers_w`, `pencils_row`, `pencils_w`, `bottle_row`, `bottle_w`, `boxes_w`).
+- The insert's height, floor and clearance.
+
+Set `channel_d` above 0 for a single fixed divider instead of the insert.
 
 ```sh
 openscad -D 'part="print_base"' -o art-box-base.stl art-box.scad
 openscad -D 'part="print_lid"' -D 'name="Your Name"' -o art-box-lid.stl art-box.scad
+openscad -D 'part="print_insert"' -o art-box-insert.stl art-box.scad
 ```
 
 ## Printing and assembly
 
-Print both parts with no supports: the base upright, and the lid upside down, as `print_lid` exports it. A Bambu X1C slice at 0.20 mm, 2 walls and 15% infill in PLA estimates 5 h 6 min and 264 g for the base, and 3 h 17 min and 152 g for the lid.
+All parts print with no supports. Print the base upright, the lid upside down as `print_lid` exports it, and the insert floor down. A Bambu X1C slice at 0.20 mm, 2 walls and 15% infill in PLA estimates:
+
+- Base: 5 h 7 min, 260 g
+- Lid: 3 h 30 min, 161 g
+- Insert: 3 h 34 min, 218 g
+
+The base and lid are 248 mm front to back. If the slicer's auto-arrange can't place them, put them in the back right corner, away from the keep-out zone at the front left.
 
 The hinge pins are two 55 mm pieces of 1.75 mm filament. Push each one through a set of three knuckles. The base knuckle holes are tight, so the pins stay in, and the lid holes are loose, so the lid swings. If a pin is hard to push, adjust `pin_hole_base`. If the latch is too stiff or too loose, adjust `tab_t` or `latch_engage`.
 
 ## Checks
 
-- `fit_check`: stand-in supplies against the closed box. An empty result means they fit.
+- `fit_check`: stand-in supplies in their sections, inside the closed box. An empty result means they fit.
+- `insert_check`: the insert against the base and lid. It should come out empty.
 - `hinge_check`: the base against the lid at several open angles. The only expected overlap is the latch bump at the first angle, which is the click.
 
 The stand-in sizes are estimates, not measurements, so check them against your own supplies.

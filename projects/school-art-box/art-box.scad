@@ -2,8 +2,10 @@
 // for keeping a child's supplies closed up in a classroom cubby.
 // All sizes below are editable.
 //
-// Inside: a front channel for loose pencils and markers, and a big bay for the
-// crayon box, colored pencil box, glue bottle, scissors, glue sticks and eraser.
+// Inside: an open bay with a separate lift-out insert tray (its own print) that
+// gives every supply its own section: markers, pencils, glue bottle (scissors
+// ride on top of it), eraser, crayon and colored pencil boxes, glue sticks, and
+// two spare spots. Set channel_d above 0 for a single fixed divider instead.
 // The lid clicks shut with a flexing tab that hooks over a bump on the base, so
 // it stays closed if the box gets knocked over. Pull the tab's lip out to open.
 //
@@ -13,19 +15,21 @@
 // Default sizes are estimates, so measure your own supplies and adjust.
 
 /* [Inside size] */
-inside_w = 236;     // [150:1:246] left to right
-channel_d = 50;     // [0:1:80] front channel for pencils and markers, 0 for none
-bay_d = 160;        // [80:1:200] main bay, front to back
+inside_w = 228;     // [150:1:246] left to right; outside stays under 237 so it misses the X1C bed corner keep-out
+channel_d = 0;      // [0:1:80] fixed front channel, 0 for none (use the insert instead)
+bay_d = 230;        // [80:1:236] main bay, front to back
 inside_h = 65;      // [40:1:100] total inside height, base plus lid
 lid_h = 14;         // [10:1:30] outside height of the lid
 divider_h = 36;     // [10:1:60] height of the channel divider above the floor
 
 /* [Walls] */
-wall = 3.2;         // [2.4:0.2:5]
+wall = 4;           // [2.4:0.2:5]
 floor_t = 2.4;      // [1.6:0.2:4]
 top_t = 2.4;        // [1.6:0.2:4]
 divider_t = 2;      // [1.2:0.2:4]
 corner_r = 10;      // [4:1:20]
+floor_fillet = 1;   // [0:0.5:4] rounded inside floor edge; keep below insert_clear
+boss_t = 0;         // [0:0.2:3] extra wall behind the latch; 0 is fine with a 4 mm wall
 
 /* [Lid fit] */
 lip_h = 3;          // [0:0.5:6] lid lip that drops inside the base, 0 for none
@@ -51,6 +55,24 @@ latch_engage = 1.1; // [0.6:0.1:1.8] how far the bump sticks out
 latch_clear = 0.3;  // [0.15:0.05:0.6]
 grip_out = 2.2;     // [1:0.2:4] lip on the tab tip for little fingers
 
+/* [Insert tray (separate print)] */
+insert_clear = 1;    // [0.4:0.1:3] gap to the box walls
+insert_wall = 1.6;   // [1.2:0.2:3]
+insert_floor = 1.6;  // [0:0.2:3] 0 for a floorless divider grid
+insert_h = 38;       // [15:1:50] outer wall height
+divider_h2 = 30;     // [10:1:50] section dividers
+tab_w = 34;          // [20:1:50] lift tab on each end
+tab_h = 10;          // [6:1:14]
+// Rows, front to back. The last row takes whatever depth is left.
+markers_row = 32;    // [20:1:60] 8 markers, 2 wide by 4 high
+markers_w = 144;     // [100:1:200] the rest of the row is a spare spot
+pencils_row = 28;    // [18:1:50] 8 pencils, about 3 by 3
+pencils_w = 194;     // [100:1:230] the rest of the row is a spare spot
+bottle_row = 68;     // [40:1:90] glue bottle on its side, scissors on top
+bottle_w = 150;      // [100:1:200] the rest of the row is the eraser spot
+boxes_w = 192;       // [100:1:220] crayon and colored pencil boxes; the rest is glue sticks
+section_icons = true;
+
 /* [Name and pictures] */
 name = "";          // engraved on the lid, empty for none
 font_name = "Arial Rounded MT Bold";
@@ -60,7 +82,7 @@ engrave = 0.8;      // [0.4:0.1:1.5]
 
 /* [Output] */
 scale_factor = 1;   // [0.8:0.05:1.3]
-part = "closed";    // [closed, open, base, lid, print_base, print_lid, supplies, fit_check, hinge_check]
+part = "closed";    // [closed, open, base, lid, insert, with_insert, print_base, print_lid, print_insert, supplies, fit_check, insert_check, hinge_check]
 open_angle = 110;   // [0:5:185]
 
 /* [Hidden] */
@@ -85,7 +107,6 @@ bump_flat = 1.0;
 z_bump_top = z_bump_bot + bump_flat + latch_engage*1.8;
 z_win_top = z_bump_top + 0.6;
 recess_d = tab_t + latch_clear;
-boss_t = 2.2;
 
 function latch_x(i) = W*(i + 1)/(latch_count + 1);
 
@@ -116,7 +137,7 @@ module base_shell() {
   }
 }
 module base_cavity() {
-  fr = 3;
+  fr = max(floor_fillet, 0.01);
   translate([0, 0, floor_t]) hull() {
     for (a = [0:15:90])
       translate([0, 0, fr*(1 - cos(a))]) linear_extrude(eps) outline(wall + fr*(1 - sin(a)));
@@ -148,7 +169,7 @@ module base() {
       if (channel_d > 0)
         translate([wall - eps, wall + channel_d, floor_t - eps])
           cube([inside_w + 2*eps, divider_t, divider_h]);
-      for (i = [0:latch_count - 1])   // backing behind each latch recess
+      if (boss_t > 0) for (i = [0:latch_count - 1])   // backing behind each latch recess
         translate([latch_x(i) - latch_w/2 - 6, wall - eps, floor_t - eps])
           cube([latch_w + 12, boss_t, Hb - floor_t + eps]);
       for (g = hinge_groups) let (x0 = W*g - group_len/2) {
@@ -187,7 +208,7 @@ module lid_lip() {
       }
       translate([0, 0, Hb - lip_h - 1]) linear_extrude(lip_h + 2) outline(wall + lip_clear + lip_t);
       for (i = [0:latch_count - 1])
-        translate([latch_x(i) - latch_w/2 - 7, 0, Hb - lip_h - 1]) cube([latch_w + 14, wall + boss_t + 2, lip_h + 2]);
+        translate([latch_x(i) - latch_w/2 - 7, 0, Hb - lip_h - 1]) cube([latch_w + 14, wall + max(boss_t, lip_clear + lip_t) + 2, lip_h + 2]);
     }
   }
 }
@@ -319,33 +340,127 @@ module icon(i) {
   else icon_glue_stick();
 }
 
+// ---------- insert tray ----------
+
+ins_x0 = wall + insert_clear;            // tray outside, in box coordinates
+ins_y0 = wall + insert_clear;
+ins_w = inside_w - 2*insert_clear;
+ins_d = (D - 2*wall) - 2*insert_clear;
+ix0 = ins_x0 + insert_wall;              // tray inside
+iy0 = ins_y0 + insert_wall;
+iw = ins_w - 2*insert_wall;
+id_ = ins_d - 2*insert_wall;
+iz0 = floor_t + insert_floor;            // top of the tray floor
+dt = insert_wall;
+rowA = iy0;
+rowB = rowA + markers_row + dt;
+rowC = rowB + pencils_row + dt;
+rowD = rowC + bottle_row + dt;
+boxes_row = iy0 + id_ - rowD;
+// [x, y, w, d, icon]  icons: 0 marker, 1 star, 2 pencil, 3 glue bottle, 4 eraser, 5 crayon box, 6 glue stick
+sections = [
+  [ix0, rowA, markers_w, markers_row, 0],
+  [ix0 + markers_w + dt, rowA, iw - markers_w - dt, markers_row, 1],
+  [ix0, rowB, pencils_w, pencils_row, 2],
+  [ix0 + pencils_w + dt, rowB, iw - pencils_w - dt, pencils_row, 1],
+  [ix0, rowC, bottle_w, bottle_row, 3],
+  [ix0 + bottle_w + dt, rowC, iw - bottle_w - dt, bottle_row, 4],
+  [ix0, rowD, boxes_w, boxes_row, 5],
+  [ix0 + boxes_w + dt, rowD, iw - boxes_w - dt, boxes_row, 6]];
+r_in = max(1, corner_r - wall - insert_clear);
+
+module tray_outline(inset = 0) {
+  translate([ins_x0 + inset, ins_y0 + inset]) rrect(ins_w - 2*inset, ins_d - 2*inset, max(0.5, r_in - inset));
+}
+module section_icon(k) {
+  if (k == 0) icon_marker();
+  else if (k == 1) icon_star();
+  else if (k == 2) rotate(-55) icon_pencil();
+  else if (k == 3) icon_glue_bottle();
+  else if (k == 4) icon_eraser();
+  else if (k == 5) icon_crayon_box();
+  else icon_glue_stick();
+}
+module insert() {
+  difference() {
+    union() {
+      translate([0, 0, floor_t]) linear_extrude(insert_h) difference() {
+        tray_outline();
+        tray_outline(insert_wall);
+      }
+      if (insert_floor > 0) translate([0, 0, floor_t]) linear_extrude(insert_floor) tray_outline();
+      // section walls
+      for (y = [rowB, rowC, rowD]) translate([ix0 - eps, y - dt, floor_t]) cube([iw + 2*eps, dt, divider_h2 + insert_floor]);
+      for (sct = sections) if (sct[0] > ix0 + 1)
+        translate([sct[0] - dt, sct[1] - eps, floor_t]) cube([dt, sct[3] + 2*eps, divider_h2 + insert_floor]);
+      // lift tabs on both ends, thickened inward
+      for (s = [0, 1]) let (x = s ? ins_x0 + ins_w - 3 : ins_x0)
+        translate([x, ins_y0 + ins_d/2 - tab_w/2, floor_t]) cube([3, tab_w, insert_h + tab_h]);
+    }
+    for (s = [0, 1]) let (x = s ? ins_x0 + ins_w - 4 : ins_x0 - 1)
+      translate([x, ins_y0 + ins_d/2, floor_t + insert_h + tab_h/2 - 0.5]) rotate([0, 90, 0])
+        linear_extrude(5) hull() for (dy = [-7, 7]) translate([0, dy]) circle(r = 3.5);
+    if (section_icons && insert_floor > 0.8)
+      for (sct = sections) {
+        sc = min(1, (min(sct[2], sct[3]) - 4)/26);
+        translate([sct[0] + sct[2]/2, sct[1] + sct[3]/2, iz0 - 0.6]) linear_extrude(1) scale(sc) section_icon(sct[4]);
+      }
+  }
+}
+module icon_glue_bottle() {
+  union() {
+    translate([-8, -12]) rrect(16, 16, 3);
+    polygon([[-5, 3], [5, 3], [2.5, 8], [-2.5, 8]]);
+    polygon([[-2.5, 7], [2.5, 7], [0.8, 13], [-0.8, 13]]);
+  }
+}
+module icon_eraser() {
+  rotate(15) difference() {
+    translate([-14, -7]) rrect(28, 14, 2.5);
+    translate([-5.6, -8]) square([1.4, 16]);
+  }
+}
+module icon_crayon_box() {
+  union() {
+    translate([-11, -12]) rrect(22, 13, 1.5);
+    for (i = [0:3]) let (x = -7.5 + 5*i)
+      polygon([[x - 2, 0], [x + 2, 0], [x + 2, 5], [x + 0.8, 10], [x - 0.8, 10], [x - 2, 5]]);
+  }
+}
+
 // ---------- stand-in supplies for the clearance check ----------
 
 module supplies() {
-  x0 = wall + 3;   // clear of the floor fillet
-  z0 = floor_t + 0.05;
   if (channel_d > 0) {
-    // 8 pencils lying in two layers, then 8 markers in three layers
+    x0 = wall + 3;
+    z0 = floor_t + 0.05;
     for (i = [0:4]) translate([x0 + 3, wall + 7 + 9*i, z0 + 4.4]) rotate([0, 90, 0]) cylinder(d = 8.5, h = 190, $fn = 6);
     for (i = [0:2]) translate([x0 + 3, wall + 11.5 + 9*i, z0 + 13]) rotate([0, 90, 0]) cylinder(d = 8.5, h = 190, $fn = 6);
     for (j = [0:2], i = [0:(j < 2 ? 2 : 1)])
       translate([x0 + 3, wall + 10.75 + 16*i, z0 + 25 + 14.7*j]) rotate([0, 90, 0]) cylinder(d = 14.5, h = 140);
+  } else {
+    z0 = iz0 + 0.05;
+    // markers 2 wide, 4 high
+    for (i = [0:1], j = [0:3]) translate([ix0 + 2, rowA + 1.2 + 7.25 + 15*i, z0 + 7.25 + 14.6*j]) rotate([0, 90, 0]) cylinder(d = 14.5, h = 140);
+    // pencils 3 by 3, eight of them
+    for (k = [0:7]) let (i = k % 3, j = floor(k/3))
+      translate([ix0 + 2, rowB + 1 + 4.25 + 8.7*i, z0 + 4.25 + 8.7*j]) rotate([0, 90, 0]) cylinder(d = 8.5, h = 190, $fn = 6);
+    translate([ix0 + 2, rowC + 2, z0]) linear_extrude(32) rrect(146, 64, 8);   // glue bottle
+    translate([ix0 + 4, rowC + 1, z0 + 32.2]) cube([65, 66, 13]);             // scissor handles
+    translate([ix0 + 69, rowC + 22, z0 + 35]) cube([62, 24, 7]);              // scissor blades
+    translate([ix0 + bottle_w + dt + 4, rowC + 4, z0]) cube([60, 22, 13]);   // eraser
+    translate([ix0 + 1, rowD + 1.5, z0]) cube([190, 89, 19]);                 // colored pencils box
+    translate([ix0 + 4, rowD + 1.5, z0 + 19.2]) cube([104, 89, 28]);          // crayons box
+    for (j = [0:1]) translate([ix0 + boxes_w + dt + (iw - boxes_w - dt)/2, rowD + 3, z0 + 11.5 + 23.1*j])
+      rotate([-90, 0, 0]) cylinder(d = 23, h = 76);                           // glue sticks, stacked
   }
-  b = bay_y0;
-  translate([x0 + 2, b + 2, z0]) cube([190, 89, 19]);            // 24 colored pencils box, flat
-  translate([x0 + 4, b + 2, z0 + 19.2]) cube([104, 89, 28]);     // 24 crayons box, flat on top
-  translate([x0 + 2, b + 92, z0]) linear_extrude(32) rrect(146, 64, 8);  // glue bottle on its side
-  translate([x0 + 4, b + 92, z0 + 32.2]) cube([65, 66, 13]);     // scissor handles, on the bottle
-  translate([x0 + 69, b + 114, z0 + 35]) cube([62, 24, 7]);      // scissor blades
-  for (yy = [b + 106, b + 132]) translate([x0 + 152, yy, z0 + 11.6]) rotate([0, 90, 0]) cylinder(d = 23, h = 76);
-  translate([x0 + 195, b + 4, z0]) cube([22, 60, 13]);           // eraser
 }
 
 module lid_open(a) {
   translate([0, axis_y, axis_z]) rotate([-a, 0, 0]) translate([0, -axis_y, -axis_z]) lid();
 }
 
-echo(SIZE = [W, D, H], BASE_H = Hb, FOOTPRINT_Y = axis_y + knuckle_r, PIN_LEN = group_len);
+echo(SIZE = [W, D, H], INSERT = [ins_w, ins_d, insert_h + tab_h], BOXES_ROW = boxes_row, BASE_H = Hb, FOOTPRINT_Y = axis_y + knuckle_r, PIN_LEN = group_len);
 
 scale(scale_factor) {
   if (part == "closed") { base(); lid(); }
@@ -353,8 +468,12 @@ scale(scale_factor) {
   else if (part == "base" || part == "print_base") base();
   else if (part == "lid") lid();
   else if (part == "print_lid") translate([0, axis_y + knuckle_r, H]) rotate([180, 0, 0]) lid();
+  else if (part == "insert") insert();
+  else if (part == "with_insert") { base(); insert(); }
+  else if (part == "print_insert") translate([-ins_x0, -ins_y0, -floor_t]) insert();
   else if (part == "supplies") supplies();
-  else if (part == "fit_check") intersection() { union() { base(); lid(); } supplies(); }
+  else if (part == "fit_check") intersection() { union() { base(); lid(); if (channel_d == 0) insert(); } supplies(); }
+  else if (part == "insert_check") intersection() { union() { base(); lid(); } insert(); }
   else if (part == "hinge_check")   // should come out empty at every angle
     for (a = [1, 30, 60, 90, 120, 150, 180]) intersection() { base(); lid_open(a); }
 }
