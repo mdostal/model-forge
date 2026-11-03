@@ -66,11 +66,12 @@ strap_out = 0.6;        // [0:0.1:2] how far the strap stands proud
 strap_clear = 0.2;      // [0.1:0.05:0.5]
 
 /* [Name and lock (yellow)] */
-name = "";              // on the name plate, empty for a plain plate
+name = "";              // on the name plate; "|" starts a new line, e.g. "First|Middle|Last"
 font_name = "Liberation Sans:style=Bold";
-name_size = 20;         // [8:1:30]
+name_size = 20;         // [8:1:30] first line
+line_scale = 0.75;      // [0.5:0.05:1] size of the later lines
 plate_w = 130;          // [60:1:180]
-plate_h = 34;           // [20:1:60]
+plate_h = 34;           // [20:1:90] minimum; grows to fit more lines
 plate_t = 2.4;          // [1.6:0.2:4]
 text_t = 1.2;           // [0.6:0.2:2]
 recess = 1.0;           // [0.4:0.1:2] depth of the plate pockets
@@ -115,6 +116,7 @@ slot_y0 = wall + caddy_clear + caddy_lip_center_y - caddy_lip_len/2 - 1.5;
 slot_len = caddy_lip_len + 3;
 slot_z0 = floor_t + caddy_h - caddy_lip_tall - 2;
 name_z = (z_root + 8 + H - max(ch, chx))/2;
+plate_hh = len(name) > 0 ? max(plate_h, name_block_h() + 14) : plate_h;   // plate height used
 lock_z = z_tip - 16 - lock_h/2;
 
 module rrect(w, d, r) {
@@ -263,8 +265,8 @@ module lid() {
       translate([W*f - strap_w/2, -10, Hb + 0.4]) cube([strap_w, D + 40, lid_h + 10]);
       difference() { lid_solid(1, Hb - 5); lid_solid(-strap_in, Hb - 5); }
     }
-    translate([cx - plate_w/2 - plate_clear, -1, name_z - plate_h/2 - plate_clear])
-      cube([plate_w + 2*plate_clear, recess + 1, plate_h + 2*plate_clear]);
+    translate([cx - plate_w/2 - plate_clear, -1, name_z - plate_hh/2 - plate_clear])
+      cube([plate_w + 2*plate_clear, recess + 1, plate_hh + 2*plate_clear]);
   }
   // latch tab
   difference() {
@@ -295,6 +297,21 @@ module strap_base(f) {
 }
 module straps() { for (f = strap_x) { strap_lid(f); strap_base(f); } }
 
+// Multi-line names: separate lines with "|", e.g. "First|Middle|Last".
+// The first line is name_size; later lines are name_size * line_scale.
+function split_name(s, i = 0, cur = "") =
+  i >= len(s) ? [cur] : s[i] == "|" ? concat([cur], split_name(s, i + 1, "")) : split_name(s, i + 1, str(cur, s[i]));
+function name_lines() = split_name(name);
+function line_size(k) = k == 0 ? name_size : name_size*line_scale;
+function name_block_h(n = len(name_lines())) = n == 0 ? 0 : line_size(0) + (n - 1)*(name_size*line_scale + name_size*0.3);
+module name_text() {
+  L = name_lines();
+  T = name_block_h();
+  for (k = [0:len(L) - 1])
+    translate([0, T/2 - (k == 0 ? line_size(0)/2 : line_size(0) + name_size*0.3 + (k - 1)*(name_size*line_scale + name_size*0.3) + line_size(k)/2)])
+      text(L[k], size = line_size(k), font = font_name, halign = "center", valign = "center");
+}
+
 module lock_shape() {
   hull() {
     translate([-lock_w/2, -lock_h/2 + lock_w*0.3]) rrect(lock_w, lock_h - lock_w*0.3, 4);
@@ -310,15 +327,15 @@ module lock_plate() {
 }
 module name_plate() {
   linear_extrude(plate_t) difference() {
-    translate([-plate_w/2, -plate_h/2]) rrect(plate_w, plate_h, 5);
-    translate([-plate_w/2 + 3, -plate_h/2 + 3]) difference() {   // border groove
-      rrect(plate_w - 6, plate_h - 6, 3);
-      translate([1.2, 1.2]) rrect(plate_w - 8.4, plate_h - 8.4, 2);
+    translate([-plate_w/2, -plate_hh/2]) rrect(plate_w, plate_hh, 5);
+    translate([-plate_w/2 + 3, -plate_hh/2 + 3]) difference() {   // border groove
+      rrect(plate_w - 6, plate_hh - 6, 3);
+      translate([1.2, 1.2]) rrect(plate_w - 8.4, plate_hh - 8.4, 2);
     }
   }
   if (len(name) > 0)
     translate([0, 0, plate_t - eps]) linear_extrude(text_t)
-      text(name, size = name_size, font = font_name, halign = "center", valign = "center");
+      name_text();
 }
 // plates placed on the chest, for the preview
 module placed_lock() { translate([cx, recess, lock_z]) rotate([90, 0, 0]) lock_plate(); }
@@ -337,7 +354,8 @@ module caddy_supplies() {
 
 use <../school-caddy/school-caddy.scad>
 
-echo(SIZE = [W, D, H], LID_W = LW, BASE_H = Hb, LID_H = lid_h, FOOTPRINT_Y = axis_y + knuckle_r, PIN_LEN = group_len);
+echo(PLATE = [plate_w, plate_hh], PLATE_SPACE = [z_root + 8, H - max(ch, chx)], NAME_Z = name_z,
+  SIZE = [W, D, H], LID_W = LW, BASE_H = Hb, LID_H = lid_h, FOOTPRINT_Y = axis_y + knuckle_r, PIN_LEN = group_len);
 
 scale(scale_factor) {
   if (part == "closed") { color("SaddleBrown") { base(); lid(); } color("#222") straps(); color("Gold") plates(); }

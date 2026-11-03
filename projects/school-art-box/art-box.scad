@@ -74,9 +74,10 @@ boxes_w = 192;       // [100:1:220] crayon and colored pencil boxes; the rest is
 section_icons = true;
 
 /* [Name and pictures] */
-name = "";          // engraved on the lid, empty for none
+name = "";          // engraved on the lid; "|" starts a new line, e.g. "First|Middle|Last"
 font_name = "Arial Rounded MT Bold";
-name_size = 24;     // [10:1:40]
+name_size = 24;     // [10:1:40] first line
+line_scale = 0.75;  // [0.5:0.05:1] size of the later lines
 show_icons = true;
 engrave = 0.8;      // [0.4:0.1:1.5]
 
@@ -238,7 +239,7 @@ module latch_tab(cx) {
 module lid_art() {
   if (len(name) > 0)
     translate([W/2, D*0.6, H - engrave]) linear_extrude(engrave + 1)
-      text(name, size = name_size, font = font_name, halign = "center", valign = "center");
+      name_text();
   if (show_icons) {
     icons_y = len(name) > 0 ? D*0.3 : D*0.5;
     n = 6;
@@ -274,6 +275,21 @@ module lid() {
 }
 
 // ---------- pictures, about 24 tall, centered ----------
+
+// Multi-line names: separate lines with "|", e.g. "First|Middle|Last".
+// The first line is name_size; later lines are name_size * line_scale.
+function split_name(s, i = 0, cur = "") =
+  i >= len(s) ? [cur] : s[i] == "|" ? concat([cur], split_name(s, i + 1, "")) : split_name(s, i + 1, str(cur, s[i]));
+function name_lines() = split_name(name);
+function line_size(k) = k == 0 ? name_size : name_size*line_scale;
+function name_block_h(n = len(name_lines())) = n == 0 ? 0 : line_size(0) + (n - 1)*(name_size*line_scale + name_size*0.3);
+module name_text() {
+  L = name_lines();
+  T = name_block_h();
+  for (k = [0:len(L) - 1])
+    translate([0, T/2 - (k == 0 ? line_size(0)/2 : line_size(0) + name_size*0.3 + (k - 1)*(name_size*line_scale + name_size*0.3) + line_size(k)/2)])
+      text(L[k], size = line_size(k), font = font_name, halign = "center", valign = "center");
+}
 
 module icon_palette() {
   difference() {
