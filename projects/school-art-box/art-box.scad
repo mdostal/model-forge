@@ -75,7 +75,7 @@ section_icons = true;
 
 /* [Name and pictures] */
 name = "";          // engraved on the lid; "|" starts a new line, e.g. "First|Middle|Last"
-font_name = "Arial Rounded MT Bold";
+font_name = "Liberation Sans:style=Bold";
 name_size = 24;     // [10:1:40] first line
 line_scale = 0.75;  // [0.5:0.05:1] size of the later lines
 show_icons = true;
@@ -236,10 +236,14 @@ module latch_tab(cx) {
       polygon([[tab_t - 0.9, z_tip - eps], [tab_t + 1, z_tip - eps], [tab_t + 1, z_tip + 1.9]]);
   }
 }
-module lid_art() {
+// The engraved name alone, in place. part="name_cut" exports it for quick per-order name swaps.
+module name_cut() {
   if (len(name) > 0)
     translate([W/2, D*0.6, H - engrave]) linear_extrude(engrave + 1)
       name_text();
+}
+module lid_art() {
+  name_cut();
   if (show_icons) {
     icons_y = len(name) > 0 ? D*0.3 : D*0.5;
     n = 6;
@@ -483,6 +487,7 @@ scale(scale_factor) {
   else if (part == "open") { base(); lid_open(open_angle); }
   else if (part == "base" || part == "print_base") base();
   else if (part == "lid") lid();
+  else if (part == "name_cut") name_cut();
   else if (part == "print_lid") translate([0, axis_y + knuckle_r, H]) rotate([180, 0, 0]) lid();
   else if (part == "insert") insert();
   else if (part == "with_insert") { base(); insert(); }

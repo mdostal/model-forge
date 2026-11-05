@@ -51,3 +51,7 @@ The hinge pins are two 55 mm pieces of 1.75 mm filament. Push each one through a
 - `hinge_check`: the base against the lid at several open angles. The only expected overlap is the latch bump at the first angle, which is the click.
 
 The stand-in sizes are estimates, not measurements, so check them against your own supplies.
+
+## License
+
+CC BY-NC-SA 4.0: print it, change it, and share it non-commercially with credit. Ask before selling prints or files. See [LICENSE.md](LICENSE.md).

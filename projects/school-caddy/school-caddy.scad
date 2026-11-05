@@ -55,13 +55,13 @@ lip_center_y = 94; // [50:1:150] keep near the loaded balance point, front to ba
 
 /* [Personalize] */
 name = "";          // engraved on the back, empty for none
-font_name = "Arial Rounded MT Bold";
+font_name = "Liberation Sans:style=Bold";
 show_icons = true;
 engrave = 0.8;      // [0.4:0.1:1.5]
 
 /* [Output] */
 scale_factor = 1;   // [0.8:0.05:1.3] scales everything, including the slots
-part = "organizer"; // [organizer, supplies, fit_check]
+part = "organizer"; // [organizer, supplies, name_cut, fit_check]
 
 /* [Hidden] */
 $fn = 64;
@@ -284,11 +284,15 @@ module organizer() {
       cut_face(tray_x + tray_w/2, 0, front_h/2) scale(0.6) icon_star();
     }
 
-    if (len(name) > 0)
-      translate([total_w/2, total_d, back_h/2 - 2]) rotate([90, 0, 180])
-        translate([0, 0, -engrave]) linear_extrude(engrave + 1)
-          text(name, size = 22, font = font_name, halign = "center", valign = "center");
+    name_cut();
   }
+}
+// The engraved name alone, in place. part="name_cut" exports it for quick per-order name swaps.
+module name_cut() {
+  if (len(name) > 0)
+    translate([total_w/2, total_d, back_h/2 - 2]) rotate([90, 0, 180])
+      translate([0, 0, -engrave]) linear_extrude(engrave + 1)
+        text(name, size = 22, font = font_name, halign = "center", valign = "center");
 }
 
 // Stand-ins for the supplies, used for the clearance check.
@@ -311,5 +315,6 @@ echo(LAYOUT = [total_w, total_d, y_tray, y_mid, y_small, y_boxes, y_long, step_m
 scale(scale_factor) {
   if (part == "organizer") organizer();
   else if (part == "supplies") supplies();
+  else if (part == "name_cut") name_cut();
   else if (part == "fit_check") intersection() { organizer(); supplies(); }
 }

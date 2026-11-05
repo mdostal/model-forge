@@ -18,7 +18,7 @@ From the command line:
 openscad -D 'name="Your Name"' -o school-caddy.stl school-caddy.scad
 ```
 
-The default font is Arial Rounded MT Bold, so set `font_name` if your system doesn't have it.
+The default font is Liberation Sans Bold (SIL Open Font License), which ships with OpenSCAD. Change `font_name` to use another font.
 
 ## Printing
 
@@ -27,3 +27,7 @@ Print upright with no supports. On a 256 mm bed, the 250 mm width leaves no room
 ## Sizes
 
 Slots are roomy on purpose, so items should drop in and lift out easily. The defaults come from rough estimates and store listings, not caliper measurements, so check them against your own supplies. Set `part` to `fit_check` to intersect the caddy with the stand-in supplies. An empty result means those stand-ins fit.
+
+## License
+
+CC BY-NC-SA 4.0: print it, change it, and share it non-commercially with credit. Ask before selling prints or files. See [LICENSE.md](LICENSE.md).

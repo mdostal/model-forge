@@ -50,3 +50,22 @@ The total is about 15.5 h and 705 g. The lid is 252 mm wide, so on a 256 mm bed 
 - `hinge_check`: the base against the lid at several open angles. The only expected overlap is the latch bump at the first angle, which is the click.
 
 The default font is Liberation Sans, which ships with OpenSCAD.
+
+## Lock styles
+
+Set `lock_style` to pick the front of the chest. Today's default doesn't change.
+
+| `lock_style` | Look | What holds the lid |
+|---|---|---|
+| `plate` | Decorative keyhole plate on the base | Hidden snap tab |
+| `none` | Plain front | Hidden snap tab |
+| `painted` | Hasp and hoops drawn flush, low on the base | Hidden snap tab |
+| `painted-seam` | The same look drawn across the seam, where a real hasp attaches | Hidden snap tab, colored as part of the art |
+| `plate-seam` | The keyhole plate drawn across the seam | Hidden snap tab, colored as part of the art |
+| `hasp` | Working flap on a 1.75 mm filament pin, swinging over a loop, with a flat key through the loop | The flap and key |
+
+For `hasp`, export `print_hasp` for the flap and key. They print flat, front face up. The loop prints with the base and the knuckles print with the lid, with no supports. The key is a small part, so keep it away from children under 3. The hasp is checked in CAD only and hasn't been printed yet.
+
+## License
+
+CC BY-NC-SA 4.0: print it, change it, and share it non-commercially with credit. Ask before selling prints or files. See [LICENSE.md](LICENSE.md).

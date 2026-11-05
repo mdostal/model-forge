@@ -3,7 +3,11 @@
 // the chest's end walls, so they double as the chest's handles and lift the
 // insert straight out. All sizes below are editable.
 //
-// Colors come from separate parts, so no multi-color printer is needed:
+// Two ways to get the colors (color_mode):
+//   glued      - separate parts, so no multi-color printer is needed
+//   multicolor - one painted print per half for an AMS: the straps, name plate
+//                and lock are flush inlays, assigned to filaments 1 to 3
+// Glued colors:
 //   brown  - chest base and lid (wood planks are engraved in)
 //   black  - four straps that sit in shallow channels
 //   yellow - lock plate and name plate
@@ -70,7 +74,7 @@ name = "";              // on the name plate; "|" starts a new line, e.g. "First
 font_name = "Liberation Sans:style=Bold";
 name_size = 20;         // [8:1:30] first line
 line_scale = 0.75;      // [0.5:0.05:1] size of the later lines
-plate_w = 130;          // [60:1:180]
+plate_w = 130;          // [60:1:180] minimum; grows to fit the name
 plate_h = 34;           // [20:1:90] minimum; grows to fit more lines
 plate_t = 2.4;          // [1.6:0.2:4]
 text_t = 1.2;           // [0.6:0.2:2]
@@ -79,9 +83,35 @@ plate_clear = 0.3;      // [0.1:0.05:0.6]
 lock_w = 30;            // [20:1:50]
 lock_h = 38;            // [24:1:60]
 
+/* [Lock style] */
+// plate   - keyhole plate on the base (decoration), hidden snap tab holds the lid
+// none    - plain front, hidden snap tab holds the lid
+// painted - hasp and hoops drawn flush on the base, below the seam, hidden snap tab holds the lid
+// painted-seam - the same look drawn where a real hasp attaches, across the seam; the snap tab
+//           is colored as part of it. Still a hidden snap tab holding the lid
+// plate-seam - the keyhole plate drawn across the seam the same way
+// hasp    - working flap on a pin that swings over a loop; a key slides through the loop
+lock_style = "plate";   // [plate, plate-seam, painted, painted-seam, hasp, none]
+hasp_w = 26;            // [20:1:40] flap width
+hasp_t = 3;             // [2:0.2:5] flap thickness
+hasp_clear = 0.4;       // [0.2:0.05:0.8] gap between the flap and the chest
+hasp_r = 3.5;           // [2.5:0.25:5] hinge barrel radius
+hasp_knuckle_len = 8;   // [5:1:14] each fixed knuckle on the lid
+hasp_hinge_up = 7;      // [5:1:14] hinge height above the seam
+loop_w = 8;             // [6:1:12] loop width
+loop_center_down = 14;  // [10:1:24] loop center below the seam
+key_hole = 6.4;         // [5:0.1:8] hole through the loop
+
+/* [Color mode] */
+color_mode = "glued";   // [glued, multicolor]
+inlay_text = 0.6;       // [0.4:0.1:1] multicolor: depth of the dark name and border inlay
+mc_region_id = "body";  // [body, straps, name, plate-border, plate, lock, hasp-flap, hasp-rivets, hasp-knuckles, hasp-loop, hasp-key] for part=mc_region
+mc_half = "lid";        // [base, lid]
+mc_filament = 1;        // [1:brown body, 2:black straps and name, 3:yellow plates] multicolor print part
+
 /* [Output] */
 scale_factor = 1;       // [0.8:0.05:1.2]
-part = "closed";        // [closed, open, base, lid, straps, plates, lid_straps, base_straps, lock, nameplate, print_base, print_lid, print_straps, print_plates, with_caddy, fit_check, hinge_check]
+part = "closed";        // [closed, open, base, lid, straps, plates, lid_straps, base_straps, lock, nameplate, print_base, print_lid, print_straps, print_plates, mc_closed, mc_closed_part, mc_region, mc_base_part, mc_lid_part, mc_print_lid, mc_print_base, with_caddy, fit_check, hinge_check]
 open_angle = 105;       // [0:5:185]
 
 /* [Hidden] */
@@ -117,7 +147,28 @@ slot_len = caddy_lip_len + 3;
 slot_z0 = floor_t + caddy_h - caddy_lip_tall - 2;
 name_z = (z_root + 8 + H - max(ch, chx))/2;
 plate_hh = len(name) > 0 ? max(plate_h, name_block_h() + 14) : plate_h;   // plate height used
+// The plate grows to fit the longest line, up to the gap between the straps;
+// past that the text shrinks. Glyph width is estimated (OpenSCAD 2021 can't measure text).
+char_w = 0.8;
+name_est_w = len(name) > 0 ? max([for (k = [0:len(name_lines()) - 1]) len(name_lines()[k])*line_size(k)*char_w]) : 0;
+plate_max = W*(strap_x[1] - strap_x[0]) - strap_w - 6;
+plate_ww = min(plate_max, max(plate_w, name_est_w + 16));   // plate width used
+text_fit = name_est_w > 0 ? min(1, (plate_ww - 16)/name_est_w) : 1;
 lock_z = z_tip - 16 - lock_h/2;
+has_tab = lock_style != "hasp";                          // hidden snap tab
+has_lock_art = lock_style == "plate" || lock_style == "painted";
+has_hasp = lock_style == "hasp";
+has_seam_art = lock_style == "painted-seam" || lock_style == "plate-seam";
+hasp_ay = -(hasp_clear + hasp_r);                        // hinge axis, in front of the lid face
+hasp_az = Hb + hasp_hinge_up;
+loop_z = Hb - loop_center_down;
+loop_hole_y = -(hasp_clear + hasp_t + 0.8 + key_hole/2); // the key clears the closed flap
+loop_tip_y = loop_hole_y - key_hole/2 - 2;
+loop_top = loop_z + key_hole/2*sqrt(2) + 2;              // teardrop tip plus a wall
+loop_under = loop_z - key_hole/2 - 2;
+slot_top = loop_top + 0.6;
+slot_bot = loop_under + (loop_tip_y + hasp_clear) - 0.6; // clears the loop's 45-degree underside
+hasp_bot = slot_bot - 6.5;
 
 module rrect(w, d, r) {
   rr = min(r, min(w, d)/2 - eps);
@@ -189,24 +240,28 @@ module base() {
     for (x = [-1, W - wall - 1]) translate([x, slot_y0, slot_z0]) cube([wall + 2, slot_len, Hb]);
     for (s = [0, 1]) translate([s ? W - 2.6 : -1, slot_y0, slot_z0 - 16]) cube([3.6, slot_len, 17]);
     // latch recess and finger scoop
-    translate([cx - latch_w/2 - 1, -1, z_tip - 1.5]) cube([latch_w + 2, recess_d + 1, Hb]);
-    translate([cx, -(9 - 1.6), z_tip - 5]) sphere(r = 9);
+    if (has_tab) {
+      translate([cx - latch_w/2 - 1, -1, z_tip - 1.5]) cube([latch_w + 2, recess_d + 1, Hb]);
+      translate([cx, -(9 - 1.6), z_tip - 5]) sphere(r = 9);
+    }
     for (g = hinge_groups)
       along_x(W*g - group_len/2 - 1, group_len + 2) translate([axis_y, axis_z]) teardrop(pin_hole_base, true);
     // plank lines, strap channels, lock pocket
-    if (plank_pitch > 0)
+    if (plank_pitch > 0) difference() {   // plank lines stop at the color inlays
       for (z = [plank_pitch:plank_pitch:Hb - 8]) translate([0, 0, z])
         linear_extrude(0.8) difference() { outline(-1); outline(plank_depth); }
-    for (f = strap_x) intersection() {
-      translate([W*f - strap_w/2, -10, -10]) cube([strap_w, D + 40, Hb + 9.7]);
-      difference() { base_solid(1, Hb + 5); base_solid(-strap_in, Hb + 5); }
+      if (color_mode == "multicolor") { base_strap_vol(); if (has_lock_art) face_vol(lock_z, recess) offset(delta = 1) lock_shape(); if (has_seam_art) seam_vol() offset(delta = 1) square_hull_seam(); }
     }
-    translate([cx, -eps, lock_z]) rotate([90, 0, 0]) translate([0, 0, -recess])
-      linear_extrude(recess + 1) offset(delta = plate_clear) lock_shape();
+    if (color_mode == "glued") {
+      base_strap_vol();
+      if (has_lock_art) translate([cx, -eps, lock_z]) rotate([90, 0, 0]) translate([0, 0, -recess])
+        linear_extrude(recess + 1) offset(delta = plate_clear) lock_shape();
+    }
   }
-  along_x(cx - (latch_w - 8)/2, latch_w - 8) polygon([
+  if (has_tab) along_x(cx - (latch_w - 8)/2, latch_w - 8) polygon([
     [recess_d + eps, z_bump_bot], [recess_d - latch_engage, z_bump_bot],
     [recess_d - latch_engage, z_bump_bot + 1.0], [recess_d + eps, z_bump_top]]);
+  if (has_hasp) hasp_loop();
 }
 
 // ---------- lid ----------
@@ -245,31 +300,34 @@ module lid() {
           translate([0, 0, Hb - lip_h + 0.8]) linear_extrude(lip_h - 0.8 + eps) outline(wall + lip_clear);
         }
         translate([0, 0, Hb - lip_h - 1]) linear_extrude(lip_h + 2) outline(wall + lip_clear + lip_t);
-        translate([cx - latch_w/2 - 7, 0, Hb - lip_h - 1]) cube([latch_w + 14, wall + boss_t + 2, lip_h + 2]);
+        if (has_tab) translate([cx - latch_w/2 - 7, 0, Hb - lip_h - 1]) cube([latch_w + 14, wall + boss_t + 2, lip_h + 2]);
         for (x = [-1, W - wall - lip_clear - lip_t - 1]) translate([x, slot_y0, Hb - lip_h - 1]) cube([wall + lip_clear + lip_t + 2, slot_len, lip_h + 2]);
       }
       for (g = hinge_groups)
         lid_knuckle(W*g - group_len/2 + base_knuckle_len + knuckle_gap, lid_knuckle_len);
     }
-    translate([cx - latch_w/2 - 1, -1, Hb - lip_h - 1]) cube([latch_w + 2, wall + 2, z_root - Hb + lip_h + 1]);
+    if (has_tab) translate([cx - latch_w/2 - 1, -1, Hb - lip_h - 1]) cube([latch_w + 2, wall + 2, z_root - Hb + lip_h + 1]);
     for (g = hinge_groups)
       along_x(W*g - group_len/2 - 1, group_len + 2) translate([axis_y, axis_z]) teardrop(pin_hole_lid, false);
-    if (plank_pitch > 0) {
-      for (z = [Hb + plank_pitch:plank_pitch:H - max(ch, chx) - 6]) translate([0, 0, z])
-        linear_extrude(0.8) difference() { lid_outline(-1, -1); lid_outline(plank_depth, plank_depth); }
-      for (y = [plank_pitch:plank_pitch:D - plank_pitch/2])
-        if (y > ch + 4 && y < D - ch - 4)
-          translate([-ov + chx + 2, y, H - plank_depth]) cube([LW - 2*chx - 4, 0.8, 1]);
+    if (plank_pitch > 0) difference() {   // plank lines stop at the color inlays
+      union() {
+        for (z = [Hb + plank_pitch:plank_pitch:H - max(ch, chx) - 6]) translate([0, 0, z])
+          linear_extrude(0.8) difference() { lid_outline(-1, -1); lid_outline(plank_depth, plank_depth); }
+        for (y = [plank_pitch:plank_pitch:D - plank_pitch/2])
+          if (y > ch + 4 && y < D - ch - 4)
+            translate([-ov + chx + 2, y, H - plank_depth]) cube([LW - 2*chx - 4, 0.8, 1]);
+      }
+      if (color_mode == "multicolor") { lid_strap_vol(); face_vol(name_z, recess) offset(delta = 1) plate_2d(); }
     }
-    for (f = strap_x) intersection() {
-      translate([W*f - strap_w/2, -10, Hb + 0.4]) cube([strap_w, D + 40, lid_h + 10]);
-      difference() { lid_solid(1, Hb - 5); lid_solid(-strap_in, Hb - 5); }
+    if (color_mode == "glued") {
+      lid_strap_vol();
+      translate([cx - plate_ww/2 - plate_clear, -1, name_z - plate_hh/2 - plate_clear])
+        cube([plate_ww + 2*plate_clear, recess + 1, plate_hh + 2*plate_clear]);
     }
-    translate([cx - plate_w/2 - plate_clear, -1, name_z - plate_hh/2 - plate_clear])
-      cube([plate_w + 2*plate_clear, recess + 1, plate_hh + 2*plate_clear]);
   }
+  if (has_hasp) hasp_knuckles();
   // latch tab
-  difference() {
+  if (has_tab) difference() {
     union() {
       translate([cx - latch_w/2, 0, z_tip]) cube([latch_w, tab_t, z_root - z_tip + 1]);
       along_x(cx - latch_w/2, latch_w)
@@ -282,6 +340,132 @@ module lid() {
 }
 
 // ---------- color parts ----------
+
+// strap channels: cut away for glued straps, filled black for multicolor
+module lid_strap_vol() for (f = strap_x) intersection() {
+  translate([W*f - strap_w/2, -10, Hb + 0.4]) cube([strap_w, D + 40, lid_h + 10]);
+  difference() { lid_solid(1, Hb - 5); lid_solid(-strap_in, Hb - 5); }
+}
+module base_strap_vol() for (f = strap_x) intersection() {
+  translate([W*f - strap_w/2, -10, -10]) cube([strap_w, D + 40, Hb + 9.7]);
+  difference() { base_solid(1, Hb + 5); base_solid(-strap_in, Hb + 5); }
+}
+// a 2D shape pressed into the front face, depth d
+module face_vol(z, d) translate([cx, d, z]) rotate([90, 0, 0]) linear_extrude(d + 1) children();
+module plate_2d() translate([-plate_ww/2, -plate_hh/2]) rrect(plate_ww, plate_hh, 5);
+module name_border_2d() translate([-plate_ww/2 + 3, -plate_hh/2 + 3]) difference() {
+  rrect(plate_ww - 6, plate_hh - 6, 3);
+  translate([1.2, 1.2]) rrect(plate_ww - 8.4, plate_hh - 8.4, 2);
+}
+module name_dark_2d() {
+  name_border_2d();
+  if (len(name) > 0) name_text();
+}
+module hoop_2d(x) translate([x, 0]) difference() { circle(r = 7); circle(r = 4); }
+module lock_2d() {
+  if (lock_style == "painted") {
+    difference() { translate([-11, -lock_h/2]) rrect(22, lock_h, 3); translate([0, -lock_h*0.12]) circle(r = 5); }
+    hoop_2d(-21); hoop_2d(21);
+  } else difference() {
+    lock_shape();
+    translate([0, lock_h*0.12]) circle(r = lock_w*0.14);
+    translate([0, lock_h*0.12]) polygon([[-lock_w*0.08, 0], [lock_w*0.08, 0], [lock_w*0.12, -lock_h*0.3], [-lock_w*0.12, -lock_h*0.3]]);
+  }
+}
+// ---------- hasp drawn across the seam, at the working hasp's position ----------
+scoop_z = z_tip - 5;
+module seam_vol() translate([cx, inlay_text, 0]) rotate([90, 0, 0]) linear_extrude(inlay_text + 3) children();   // takes in the tab's grip
+module seam_flap_2d() {
+  if (lock_style == "plate-seam") difference() {   // keyhole on the tab, above the tab's window
+    hull() {
+      translate([-lock_w/2, z_tip - 10.5]) rrect(lock_w, z_root - z_tip + 7, 4);
+      translate([0, z_tip - 20.5]) circle(r = 2);
+    }
+    translate([0, scoop_z]) circle(r = 6.5);
+    translate([0, z_root - 9.5]) circle(r = 3.4);
+    polygon([[-2, z_root - 9.5], [2, z_root - 9.5], [3, z_root - 17.5], [-3, z_root - 17.5]]);
+  } else difference() {
+    translate([-hasp_w/2, hasp_bot]) rrect(hasp_w, hasp_az + hasp_r - hasp_bot, 3);
+    translate([0, scoop_z]) circle(r = 9.5);
+    for (x = [-hasp_w/2 + 4, hasp_w/2 - 4], z = [hasp_bot + 3.5, hasp_az - 2]) translate([x, z]) circle(r = 1.6);
+  }
+}
+module seam_hoop_2d() if (lock_style == "painted-seam") {
+  translate([0, scoop_z]) difference() { circle(r = 8.5); circle(r = 6); }
+  for (s = [-1, 1]) translate([s*(hasp_w/2 + 0.5 + hasp_knuckle_len/2) - hasp_knuckle_len/2, hasp_az - hasp_r]) rrect(hasp_knuckle_len, 2*hasp_r, 1.5);
+  for (x = [-hasp_w/2 + 4, hasp_w/2 - 4], z = [hasp_bot + 3.5, hasp_az - 2]) translate([x, z]) circle(r = 1.6);
+}
+module square_hull_seam() { seam_flap_2d(); seam_hoop_2d(); }
+// ---------- working hasp ----------
+// The loop prints as part of the base and the knuckles as part of the lid, both with
+// no supports. The flap and key print flat, front face up. Hinge pin: 1.75 mm filament.
+module hasp_loop() difference() {
+  along_x(cx - loop_w/2, loop_w) polygon([[0.3, loop_top], [loop_tip_y, loop_top], [loop_tip_y, loop_under], [0.3, loop_under + loop_tip_y - 0.3]]);
+  along_x(cx - loop_w/2 - 1, loop_w + 2) translate([loop_hole_y, loop_z]) teardrop(key_hole, true);
+}
+module hasp_knuckles() for (s = [-1, 1]) let (x0 = s < 0 ? cx - hasp_w/2 - 0.5 - hasp_knuckle_len : cx + hasp_w/2 + 0.5)
+  difference() {
+    along_x(x0, hasp_knuckle_len) hull() {
+      translate([hasp_ay, hasp_az]) circle(r = hasp_r);
+      polygon([[0.3, hasp_az - hasp_r], [0.3, hasp_az + hasp_r - hasp_ay + 0.3], [0, hasp_az]]);   // 45-degree gusset, printed upside down
+    }
+    along_x(x0 - 1, hasp_knuckle_len + 2) translate([hasp_ay, hasp_az]) teardrop(pin_hole_base, false);
+  }
+module hasp_rivet_vol() translate([cx, -(hasp_clear + hasp_t) + inlay_text, 0]) rotate([90, 0, 0]) linear_extrude(inlay_text + 0.1)
+  for (x = [-hasp_w/2 + 4, hasp_w/2 - 4], z = [hasp_bot + 3.5, hasp_az - 8]) translate([x, z]) circle(r = 1.6);
+module hasp_flap_solid() difference() {
+  union() {
+    along_x(cx - hasp_w/2, hasp_w) translate([hasp_ay, hasp_az]) circle(r = hasp_r);
+    translate([cx, -hasp_clear, 0]) rotate([90, 0, 0]) linear_extrude(hasp_t)
+      translate([-hasp_w/2, hasp_bot]) rrect(hasp_w, hasp_az - hasp_bot, 3);
+  }
+  along_x(cx - hasp_w/2 - 1, hasp_w + 2) translate([hasp_ay, hasp_az]) rotate(90) teardrop(pin_hole_lid);
+  translate([cx - loop_w/2 - 0.8, -(hasp_clear + hasp_t) - 1, slot_bot]) cube([loop_w + 1.6, hasp_t + 2, slot_top - slot_bot]);
+}
+module hasp_flap() difference() { hasp_flap_solid(); hasp_rivet_vol(); }
+module hasp_rivets() intersection() { hasp_flap_solid(); hasp_rivet_vol(); }
+// a flat key: the shaft slides through the loop, the ring takes a cord
+module hasp_key() translate([0, loop_hole_y + 1.6, loop_z]) rotate([90, 0, 0]) linear_extrude(3.2) {
+  translate([cx - loop_w/2 - 2, -2.5]) square([loop_w + 2 + 6.5, 5]);
+  translate([cx + loop_w/2 + 13, 0]) difference() { circle(r = 8.5); circle(r = 4); }
+}
+module print_hasp() {   // flap and key, front faces up
+  translate([-cx + hasp_w/2, 0, 0]) rotate([-90, 0, 0]) translate([0, hasp_clear, -hasp_az]) { hasp_flap(); hasp_rivets(); }
+  translate([-cx + hasp_w + 8, 0, 0]) rotate([-90, 0, 0]) translate([0, -(loop_hole_y + 1.6), -loop_z]) hasp_key();
+}
+// multicolor: one region of each half, c = 1 brown, 2 black, 3 yellow
+module mc_lid(c) {
+  if (c == 1) difference() { lid(); lid_strap_vol(); face_vol(name_z, recess) plate_2d(); if (has_hasp) hasp_knuckles(); if (has_seam_art) seam_vol() square_hull_seam(); }
+  else if (c == 2) intersection() { lid(); union() { lid_strap_vol(); face_vol(name_z, inlay_text) name_dark_2d(); } }
+  else intersection() { lid(); difference() { face_vol(name_z, recess) plate_2d(); face_vol(name_z, inlay_text) name_dark_2d(); } }
+}
+// every separately colorable region, per half (web viewers and color editors)
+module mc_region(id, half) {
+  if (id == "hasp-flap") hasp_flap();
+  else if (id == "hasp-rivets") hasp_rivets();
+  else if (id == "hasp-key") hasp_key();
+  else if (id == "hasp-loop") hasp_loop();
+  else if (id == "hasp-knuckles") hasp_knuckles();
+  else if (id == "lock" && has_seam_art) intersection() { if (half == "base") base(); else lid(); seam_vol() seam_flap_2d(); }
+  else if (id == "lock-hoop") intersection() { if (half == "base") base(); else lid(); seam_vol() seam_hoop_2d(); }
+  else if (half == "base") {
+    if (id == "body") mc_base(1);
+    else if (id == "straps") mc_base(2);
+    else if (id == "lock") mc_base(3);
+  } else {
+    if (id == "body") mc_lid(1);
+    else if (id == "straps") intersection() { lid(); lid_strap_vol(); }
+    else if (id == "name" && len(name) > 0) intersection() { lid(); face_vol(name_z, inlay_text) name_text(); }
+    else if (id == "plate-border") intersection() { lid(); face_vol(name_z, inlay_text) name_border_2d(); }
+    else if (id == "plate") mc_lid(3);
+  }
+}
+module mc_base(c) {
+  if (c == 1) difference() { base(); base_strap_vol(); if (has_lock_art) face_vol(lock_z, recess) lock_2d(); if (has_hasp) hasp_loop(); if (has_seam_art) seam_vol() square_hull_seam(); }
+  else if (c == 2) intersection() { base(); base_strap_vol(); }
+  else if (has_lock_art) intersection() { base(); face_vol(lock_z, recess) lock_2d(); }
+}
+module print_lid_pose() translate([ov, axis_y + knuckle_r, H]) rotate([180, 0, 0]) children();
 
 module strap_lid(f) {
   intersection() {
@@ -307,12 +491,14 @@ function name_block_h(n = len(name_lines())) = n == 0 ? 0 : line_size(0) + (n - 
 module name_text() {
   L = name_lines();
   T = name_block_h();
-  for (k = [0:len(L) - 1])
+  for (k = [0:len(L) - 1]) scale([text_fit, text_fit])
     translate([0, T/2 - (k == 0 ? line_size(0)/2 : line_size(0) + name_size*0.3 + (k - 1)*(name_size*line_scale + name_size*0.3) + line_size(k)/2)])
       text(L[k], size = line_size(k), font = font_name, halign = "center", valign = "center");
 }
 
 module lock_shape() {
+  if (lock_style == "painted") { translate([-11, -lock_h/2]) rrect(22, lock_h, 3); translate([-21, 0]) circle(r = 7); translate([21, 0]) circle(r = 7); }
+  else
   hull() {
     translate([-lock_w/2, -lock_h/2 + lock_w*0.3]) rrect(lock_w, lock_h - lock_w*0.3, 4);
     translate([0, -lock_h/2 + 2]) circle(r = 2);
@@ -327,10 +513,10 @@ module lock_plate() {
 }
 module name_plate() {
   linear_extrude(plate_t) difference() {
-    translate([-plate_w/2, -plate_hh/2]) rrect(plate_w, plate_hh, 5);
-    translate([-plate_w/2 + 3, -plate_hh/2 + 3]) difference() {   // border groove
-      rrect(plate_w - 6, plate_hh - 6, 3);
-      translate([1.2, 1.2]) rrect(plate_w - 8.4, plate_hh - 8.4, 2);
+    translate([-plate_ww/2, -plate_hh/2]) rrect(plate_ww, plate_hh, 5);
+    translate([-plate_ww/2 + 3, -plate_hh/2 + 3]) difference() {   // border groove
+      rrect(plate_ww - 6, plate_hh - 6, 3);
+      translate([1.2, 1.2]) rrect(plate_ww - 8.4, plate_hh - 8.4, 2);
     }
   }
   if (len(name) > 0)
@@ -354,14 +540,14 @@ module caddy_supplies() {
 
 use <../school-caddy/school-caddy.scad>
 
-echo(PLATE = [plate_w, plate_hh], PLATE_SPACE = [z_root + 8, H - max(ch, chx)], NAME_Z = name_z,
+echo(PLATE = [plate_ww, plate_hh], PLATE_SPACE = [z_root + 8, H - max(ch, chx)], NAME_Z = name_z,
   SIZE = [W, D, H], LID_W = LW, BASE_H = Hb, LID_H = lid_h, FOOTPRINT_Y = axis_y + knuckle_r, PIN_LEN = group_len);
 
 scale(scale_factor) {
-  if (part == "closed") { color("SaddleBrown") { base(); lid(); } color("#222") straps(); color("Gold") plates(); }
+  if (part == "closed") { color("SaddleBrown") { base(); lid(); } color("#222") straps(); color("Gold") { placed_name(); if (has_lock_art) placed_lock(); if (has_hasp) { hasp_flap(); hasp_rivets(); hasp_key(); } } }
   else if (part == "open") {
     color("SaddleBrown") base(); color("#222") for (f = strap_x) strap_base(f);
-    color("Gold") placed_lock();
+    if (has_lock_art) color("Gold") placed_lock();
     lid_open(open_angle) { color("SaddleBrown") lid(); color("#222") for (f = strap_x) strap_lid(f);
       color("Gold") placed_name(); }
     caddy();
@@ -374,8 +560,16 @@ scale(scale_factor) {
   else if (part == "base_straps") for (f = strap_x) strap_base(f);
   else if (part == "lock") placed_lock();
   else if (part == "nameplate") placed_name();
+  else if (part == "print_hasp") print_hasp();
   else if (part == "print_base") base();
-  else if (part == "print_lid") translate([ov, axis_y + knuckle_r, H]) rotate([180, 0, 0]) lid();
+  else if (part == "print_lid") print_lid_pose() lid();
+  else if (part == "mc_closed") for (c = [1:3]) color(["SaddleBrown", "#222", "Gold"][c - 1]) { mc_base(c); mc_lid(c); }
+  else if (part == "mc_closed_part") { mc_base(mc_filament); mc_lid(mc_filament); }   // one color of the closed chest, for web viewers
+  else if (part == "mc_region") mc_region(mc_region_id, mc_half);   // one color region of one half, for web viewers
+  else if (part == "mc_base_part") mc_base(mc_filament);   // one color, base only (web viewers animate the lid)
+  else if (part == "mc_lid_part") mc_lid(mc_filament);
+  else if (part == "mc_print_lid") print_lid_pose() mc_lid(mc_filament);
+  else if (part == "mc_print_base") mc_base(mc_filament);
   else if (part == "print_straps") {   // one lid strap and one base strap on edge; print once per strap position
     x0 = W*strap_x[0] - strap_w/2 + strap_clear;
     translate([H + 1, 0, 0]) rotate([0, -90, 0]) translate([-x0, 0, 0]) strap_lid(strap_x[0]);
@@ -383,7 +577,7 @@ scale(scale_factor) {
   }
   else if (part == "print_plates") {
     name_plate();
-    translate([plate_w/2 + lock_w/2 + 8, 0, 0]) lock_plate();
+    translate([plate_ww/2 + lock_w/2 + 8, 0, 0]) lock_plate();
   }
   else if (part == "with_caddy") { base(); caddy(); }
   else if (part == "fit_check") intersection() { union() { base(); lid(); } union() { caddy(); caddy_supplies(); } }
