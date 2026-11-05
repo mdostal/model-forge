@@ -23,6 +23,7 @@ Open `art-box.scad` in OpenSCAD and use the Customizer. These are all variables:
 - The inside size, walls, lid fit, hinge, latch and name.
 - Every insert row depth and section width (`markers_row`, `markers_w`, `pencils_row`, `pencils_w`, `bottle_row`, `bottle_w`, `boxes_w`).
 - The insert's height, floor and clearance.
+- The lid art: `icon_scale` and `star_scale` scale each picture and star about its own origin, and the spacing stays fixed.
 
 Set `channel_d` above 0 for a single fixed divider instead of the insert.
 
@@ -31,6 +32,8 @@ openscad -D 'part="print_base"' -o art-box-base.stl art-box.scad
 openscad -D 'part="print_lid"' -D 'name="Your Name"' -o art-box-lid.stl art-box.scad
 openscad -D 'part="print_insert"' -o art-box-insert.stl art-box.scad
 ```
+
+`part="name_cut"` exports only the name's cutter. `part="art_cut"` does the same for the pictures and stars, always in the layout a named lid uses, and it ignores `name` and `show_icons`.
 
 ## Printing and assembly
 

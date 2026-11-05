@@ -79,11 +79,13 @@ font_name = "Liberation Sans:style=Bold";
 name_size = 24;     // [10:1:40] first line
 line_scale = 0.75;  // [0.5:0.05:1] size of the later lines
 show_icons = true;
+icon_scale = 1.15;  // [0.5:0.05:1.6] lid pictures, each about its own origin; the spacing stays put
+star_scale = 0.8;   // [0.5:0.05:1.6] lid stars, each about its own origin; they stay put
 engrave = 0.8;      // [0.4:0.1:1.5]
 
 /* [Output] */
 scale_factor = 1;   // [0.8:0.05:1.3]
-part = "closed";    // [closed, open, base, lid, insert, with_insert, print_base, print_lid, print_insert, supplies, fit_check, insert_check, hinge_check]
+part = "closed";    // [closed, open, base, lid, name_cut, art_cut, insert, with_insert, print_base, print_lid, print_insert, supplies, fit_check, insert_check, hinge_check]
 open_angle = 110;   // [0:5:185]
 
 /* [Hidden] */
@@ -242,19 +244,29 @@ module name_cut() {
     translate([W/2, D*0.6, H - engrave]) linear_extrude(engrave + 1)
       name_text();
 }
+module art_icons(icons_y) {
+  n = 6;
+  step = min(36, (W - 40)/n);
+  for (i = [0:n - 1])
+    translate([W/2 + (i - (n - 1)/2)*step, icons_y, H - engrave]) linear_extrude(engrave + 1)
+      scale(icon_scale) icon(i);
+}
+module art_stars() {
+  for (s = [-1, 1])
+    translate([W/2 + s*(W/2 - 22), D*0.6, H - engrave]) linear_extrude(engrave + 1)
+      scale(star_scale) icon_star();
+}
+// The pictures and stars alone, in place, for quick per-order art swaps. part="art_cut" exports it.
+// Always the named layout, whatever name and show_icons say, because stock lids are cut from a named export.
+module art_cut() {
+  art_icons(D*0.3);
+  art_stars();
+}
 module lid_art() {
   name_cut();
   if (show_icons) {
-    icons_y = len(name) > 0 ? D*0.3 : D*0.5;
-    n = 6;
-    step = min(36, (W - 40)/n);
-    for (i = [0:n - 1])
-      translate([W/2 + (i - (n - 1)/2)*step, icons_y, H - engrave]) linear_extrude(engrave + 1)
-        scale(1.15) icon(i);
-    if (len(name) > 0)
-      for (s = [-1, 1])
-        translate([W/2 + s*(W/2 - 22), D*0.6, H - engrave]) linear_extrude(engrave + 1)
-          scale(0.8) icon_star();
+    art_icons(len(name) > 0 ? D*0.3 : D*0.5);
+    if (len(name) > 0) art_stars();
   }
 }
 module lid() {
@@ -488,6 +500,7 @@ scale(scale_factor) {
   else if (part == "base" || part == "print_base") base();
   else if (part == "lid") lid();
   else if (part == "name_cut") name_cut();
+  else if (part == "art_cut") art_cut();
   else if (part == "print_lid") translate([0, axis_y + knuckle_r, H]) rotate([180, 0, 0]) lid();
   else if (part == "insert") insert();
   else if (part == "with_insert") { base(); insert(); }
