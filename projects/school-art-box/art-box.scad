@@ -493,6 +493,8 @@ module lid_open(a) {
 }
 
 echo(SIZE = [W, D, H], INSERT = [ins_w, ins_d, insert_h + tab_h], BOXES_ROW = boxes_row, BASE_H = Hb, FOOTPRINT_Y = axis_y + knuckle_r, PIN_LEN = group_len);
+// The lid's hinge axis, [y, z]: it runs along x. A viewer opening the lid turns it about this line.
+echo(HINGE_AXIS = [axis_y, axis_z]);
 
 scale(scale_factor) {
   if (part == "closed") { base(); lid(); }
