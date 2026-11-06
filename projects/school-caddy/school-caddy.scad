@@ -54,7 +54,8 @@ lip_len = 70;     // [50:1:120] front-to-back length, about one small hand wide
 lip_center_y = 94; // [50:1:150] keep near the loaded balance point, front to back
 
 /* [Personalize] */
-name = "";          // engraved on the back, empty for none
+name = "";          // engraved on the back, one line only, empty for none
+name_size = 22;     // [10:1:40] text size of the name
 font_name = "Liberation Sans:style=Bold";
 show_icons = true;
 engrave = 0.8;      // [0.4:0.1:1.5]
@@ -104,6 +105,7 @@ stick_x2 = total_w - outer_wall - stick_d/2;
 stick_y = y_mid + mid_t/2;
 tray_x = outer_wall + eraser_w + inner_wall;
 tray_w = total_w - outer_wall - tray_x;
+name_at = [total_w/2, total_d, back_h/2 - 2];   // the name's center, on the back face
 
 module rrect(w, d, r) {
   rr = min(r, min(w, d)/2 - eps);
@@ -290,9 +292,9 @@ module organizer() {
 // The engraved name alone, in place. part="name_cut" exports it for quick per-order name swaps.
 module name_cut() {
   if (len(name) > 0)
-    translate([total_w/2, total_d, back_h/2 - 2]) rotate([90, 0, 180])
+    translate(name_at) rotate([90, 0, 180])
       translate([0, 0, -engrave]) linear_extrude(engrave + 1)
-        text(name, size = 22, font = font_name, halign = "center", valign = "center");
+        text(name, size = name_size, font = font_name, halign = "center", valign = "center");
 }
 
 // Stand-ins for the supplies, used for the clearance check.
@@ -311,6 +313,7 @@ module supplies() {
 }
 
 echo(LAYOUT = [total_w, total_d, y_tray, y_mid, y_small, y_boxes, y_long, step_mid, step_back, crayon_x, long_x, scissor_x, marker_x0, marker_y(0), stick_x1, stick_x2, stick_y, tray_x, tray_w, small_t, mid_t, pencil_x(0)]);
+echo(NAME_AT = name_at);
 
 scale(scale_factor) {
   if (part == "organizer") organizer();

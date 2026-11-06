@@ -10,7 +10,7 @@ Overall size is 250 x 176 x 70 mm including the end lips.
 
 ## Make your own
 
-Open `school-caddy.scad` in OpenSCAD and use the Customizer. Every slot size, section height, wall, and lip is a variable. Leave `name` empty, or set it to engrave a name on the back.
+Open `school-caddy.scad` in OpenSCAD and use the Customizer. Every slot size, section height, wall, and lip is a variable. Leave `name` empty, or set it to engrave one line on the back. `name_size` sets its text size, 22 by default.
 
 From the command line:
 
