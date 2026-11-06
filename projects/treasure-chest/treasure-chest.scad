@@ -542,6 +542,8 @@ use <../school-caddy/school-caddy.scad>
 
 echo(PLATE = [plate_ww, plate_hh], PLATE_SPACE = [z_root + 8, H - max(ch, chx)], NAME_Z = name_z,
   SIZE = [W, D, H], LID_W = LW, BASE_H = Hb, LID_H = lid_h, FOOTPRINT_Y = axis_y + knuckle_r, PIN_LEN = group_len);
+// What the name plate's sizing reads, for tools that predict it: the text scale, and the inputs of plate_ww and plate_hh above.
+echo(TEXT_FIT = text_fit, NAME_EST_W = name_est_w, PLATE_RULE = [plate_w, plate_h, char_w, W, strap_x, strap_w, cx]);
 
 scale(scale_factor) {
   if (part == "closed") { color("SaddleBrown") { base(); lid(); } color("#222") straps(); color("Gold") { placed_name(); if (has_lock_art) placed_lock(); if (has_hasp) { hasp_flap(); hasp_rivets(); hasp_key(); } } }
