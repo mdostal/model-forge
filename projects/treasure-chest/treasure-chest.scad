@@ -74,6 +74,7 @@ name = "";              // on the name plate; "|" starts a new line, e.g. "First
 font_name = "Liberation Sans:style=Bold";
 name_size = 20;         // [8:1:30] first line
 line_scale = 0.75;      // [0.5:0.05:1] size of the later lines
+name_fit = 1;           // [0.1:0.0001:1] extra shrink for the whole name; the shop's tools set it so every letter stays inside the plate border
 plate_w = 130;          // [60:1:180] minimum; grows to fit the name
 plate_h = 34;           // [20:1:90] minimum; grows to fit more lines
 plate_t = 2.4;          // [1.6:0.2:4]
@@ -111,7 +112,7 @@ mc_filament = 1;        // [1:brown body, 2:black straps and name, 3:yellow plat
 
 /* [Output] */
 scale_factor = 1;       // [0.8:0.05:1.2]
-part = "closed";        // [closed, open, base, lid, straps, plates, lid_straps, base_straps, lock, nameplate, print_base, print_lid, print_straps, print_plates, mc_closed, mc_closed_part, mc_region, mc_base_part, mc_lid_part, mc_print_lid, mc_print_base, with_caddy, fit_check, hinge_check]
+part = "closed";        // [closed, open, base, lid, straps, plates, lid_straps, base_straps, lock, nameplate, name_reach, print_base, print_lid, print_straps, print_plates, mc_closed, mc_closed_part, mc_region, mc_base_part, mc_lid_part, mc_print_lid, mc_print_base, with_caddy, fit_check, hinge_check]
 open_angle = 105;       // [0:5:185]
 
 /* [Hidden] */
@@ -153,7 +154,8 @@ char_w = 0.8;
 name_est_w = len(name) > 0 ? max([for (k = [0:len(name_lines()) - 1]) len(name_lines()[k])*line_size(k)*char_w]) : 0;
 plate_max = W*(strap_x[1] - strap_x[0]) - strap_w - 6;
 plate_ww = min(plate_max, max(plate_w, name_est_w + 16));   // plate width used
-text_fit = name_est_w > 0 ? min(1, (plate_ww - 16)/name_est_w) : 1;
+// name_fit shrinks it further, for fonts whose letters run wider or taller than the count allows for.
+text_fit = (name_est_w > 0 ? min(1, (plate_ww - 16)/name_est_w) : 1)*name_fit;
 lock_z = z_tip - 16 - lock_h/2;
 has_tab = lock_style != "hasp";                          // hidden snap tab
 has_lock_art = lock_style == "plate" || lock_style == "painted";
@@ -543,7 +545,7 @@ use <../school-caddy/school-caddy.scad>
 echo(PLATE = [plate_ww, plate_hh], PLATE_SPACE = [z_root + 8, H - max(ch, chx)], NAME_Z = name_z,
   SIZE = [W, D, H], LID_W = LW, BASE_H = Hb, LID_H = lid_h, FOOTPRINT_Y = axis_y + knuckle_r, PIN_LEN = group_len);
 // What the name plate's sizing reads, for tools that predict it: the text scale, and the inputs of plate_ww and plate_hh above.
-echo(TEXT_FIT = text_fit, NAME_EST_W = name_est_w, PLATE_RULE = [plate_w, plate_h, char_w, W, strap_x, strap_w, cx]);
+echo(TEXT_FIT = text_fit, NAME_EST_W = name_est_w, PLATE_RULE = [plate_w, plate_h, char_w, W, strap_x, strap_w, cx], NAME_FIT = name_fit, NAME_SIZE = name_size);
 
 scale(scale_factor) {
   if (part == "closed") { color("SaddleBrown") { base(); lid(); } color("#222") straps(); color("Gold") { placed_name(); if (has_lock_art) placed_lock(); if (has_hasp) { hasp_flap(); hasp_rivets(); hasp_key(); } } }
@@ -562,6 +564,7 @@ scale(scale_factor) {
   else if (part == "base_straps") for (f = strap_x) strap_base(f);
   else if (part == "lock") placed_lock();
   else if (part == "nameplate") placed_name();
+  else if (part == "name_reach" && len(name) > 0) face_vol(name_z, inlay_text) name_text();   // the letters where they sit, before the lid trims them: what the shop's tools measure the border shrink from
   else if (part == "print_hasp") print_hasp();
   else if (part == "print_base") base();
   else if (part == "print_lid") print_lid_pose() lid();
