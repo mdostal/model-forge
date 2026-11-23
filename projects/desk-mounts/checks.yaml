@@ -1,0 +1,11 @@
+# python3 pipeline/print-check/print_check.py projects/desk-mounts/checks.yaml
+cache: output/check
+retention:
+  - name: clip on the 24G4's bottom edge
+    fixed: [{scad: brio-monitor-clip.scad, part: monitor}]
+    moving: {scad: brio-monitor-clip.scad, part: clip, define: {ridges: false}}
+    loads: [+y, -y]               # knocked front or back
+    allow_free: [+x, -x]          # it slides along the edge to position
+    install: -z                   # comes off downward: friction grip only until a seam tooth is set
+printability:
+  - {name: clip (flipped, stud up), part: {scad: brio-monitor-clip.scad, part: print}}
