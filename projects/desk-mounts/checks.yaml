@@ -9,5 +9,12 @@ retention:
     loads: [+y, -y]
     allow_free: [+x, -x]
     install: -z
+  - name: Brio stand foot in the sleeve
+    fixed: [{scad: brio-monitor-clip.scad, part: clip, define: {detent: 0}}]
+    moving: {scad: brio-monitor-clip.scad, part: foot}
+    loads: [-z, -y, +x, -x]       # the camera's weight; pushed back; knocked sideways
+    allow_free: [+y]              # slides out the front past the detent bumps (not modeled)
+    install: +y
 printability:
-  - {name: hook set 2-2 2-1 1-2 1-1, part: {scad: brio-monitor-clip.scad, part: set}, bodies: 4}
+  - {name: hook set 2-2 2-1 1-2 1-1 (sleeve), part: {scad: brio-monitor-clip.scad, part: set}, bodies: 4}
+  - {name: stud version, part: {scad: brio-monitor-clip.scad, part: print, define: {mount: stud}}}
