@@ -15,9 +15,9 @@
 // top) or star, chosen per position and sized to fit, engraved into a solid wall
 // (shape_style engraved, the default) or cut through it (cutout).
 //
-// Print upright as modeled, no supports: the floor sits on the bed, the raised
-// steps are hollow with short bridged tops, and every cutout's top is pointed
-// at 45 degrees or narrow enough to bridge.
+// Print upright as modeled, no supports: the flat, closed bottom sits on the bed,
+// the raised steps are solid (the slicer infills them), and every cut-out's top is
+// pointed at 45 degrees or narrow enough to bridge.
 
 use <rail-clip.scad>
 
@@ -27,7 +27,7 @@ width = 230;        // inside, along the rail (the tissue holder's is 232)
 rows = 3;           // [1:1:4] rows of books, front to back
 row_d = 30;         // front row's inside depth: 2-3 picture books
 back_d = 35;        // every row behind it: 3 hardcovers or a thick board book
-step = 20;          // stepped: how much higher each row's floor is than the row in front
+step = 12;          // stepped: how much higher each row's floor is than the row in front (v2: 12, so every row sits deeper behind its wall)
 front_h = 60;       // the front wall, above the front row's floor
 lip = 55;           // stepped: the divider in front of each back row, above that row's floor
 back_h = 80;        // the back wall, above the back row's floor
@@ -144,11 +144,8 @@ module body() {
           translate([-ow / 2 - 1, ya - eps, bot + front_top(k)]) cube([ow + 2, yb - ya + 2 * eps, oh]);
           if (k < rows - 1) translate([-ow / 2 - 1, row_y0(k) - eps, bot + end_top(k)]) cube([ow + 2, d(k) + 2 * eps, oh]);
         }
-        // hollow under the raised floors, open to the bed: steps print as thin walls with bridged tops
-        if (stepped) for (k = [1 : rows - 1])
-          let (hw = min(d(k) - 2 * wall, 26))   // bridged top no wider than 26 mm
-          translate([-width / 2, row_y0(k) + (d(k) - hw) / 2, bot - 1])
-            cube([width, hw, floor_z(k) - floor_t + 1]);
+        // v2: the raised floors are solid in the model, so the bottom prints flat and closed; the slicer fills them
+        // with its sparse infill, which costs little (v1's hollows open to the bed showed as two channels underneath)
       }
     }
     // front wall shapes, centered in the front row's wall
