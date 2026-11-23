@@ -1,0 +1,22 @@
+# print-check for the bathroom holders: python3 pipeline/print-check/print_check.py projects/bathroom-holders/checks.yaml
+cache: output/check
+retention:
+  - name: counter clamp on a 3/4 in counter edge
+    fixed: [{scad: hair-dryer-holder.scad, part: ghost}]
+    moving: {scad: hair-dryer-holder.scad, part: mount}
+    loads: [-z]                   # the dryer's weight; a forward pull is the screw's job
+    allow_free: [+x, -x, -y, +z]  # it slides along the edge; the screw up into the board's underside is what holds +y in use (not modeled)
+  - name: holder on the counter clamp
+    fixed: [{scad: hair-dryer-holder.scad, part: mount}]
+    moving: {scad: hair-dryer-holder.scad, part: mounted}
+    loads: [-z, +y, +x, -x]
+    install: +z
+  - name: holder on the towel bar clamp
+    fixed: [{scad: hair-dryer-holder.scad, part: mount, define: {mount: towel-bar}}]
+    moving: {scad: hair-dryer-holder.scad, part: mounted, define: {mount: towel-bar}}
+    loads: [-z, +y, +x, -x]
+    install: +z
+printability:
+  - {name: holder, part: {scad: hair-dryer-holder.scad, part: print_holder}}
+  - {name: counter clamp (tree supports), part: {scad: hair-dryer-holder.scad, part: print_mount}, steep_limit_mm2: 400}
+  - {name: towel bar clamp (tree supports), part: {scad: hair-dryer-holder.scad, part: print_mount, define: {mount: towel-bar}}, steep_limit_mm2: 400}
