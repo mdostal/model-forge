@@ -1,11 +1,13 @@
 # python3 pipeline/print-check/print_check.py projects/desk-mounts/checks.yaml
+# Snap fits aren't modeled (print-check treats parts as rigid), so retention runs with the hooks off;
+# the hooks are what stop it pulling straight down, and the printed 1/2 mm set is the test of that.
 cache: output/check
 retention:
-  - name: clip on the 24G4's bottom edge
+  - name: clip on the 24G4's bottom edge (no hooks)
     fixed: [{scad: brio-monitor-clip.scad, part: monitor}]
-    moving: {scad: brio-monitor-clip.scad, part: clip, define: {ridges: false}}
-    loads: [+y, -y]               # knocked front or back
-    allow_free: [+x, -x]          # it slides along the edge to position
-    install: -z                   # comes off downward: friction grip only until a seam tooth is set
+    moving: {scad: brio-monitor-clip.scad, part: clip, define: {ridges: false, hook_front: 0, hook_back: 0}}
+    loads: [+y, -y]
+    allow_free: [+x, -x]
+    install: -z
 printability:
-  - {name: clip (flipped, stud up), part: {scad: brio-monitor-clip.scad, part: print}}
+  - {name: hook set 2-2 2-1 1-2 1-1, part: {scad: brio-monitor-clip.scad, part: set}, bodies: 4}
