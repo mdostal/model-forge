@@ -44,10 +44,11 @@ models:
     part: holder
     title: Bunk Bed Book Holder, stepped or flat (slides onto 2 rail clips)
     description: |
-      Bedtime books within reach: rows of picture books, front to back. Stepped, each row stands higher than the one
-      in front so every row's covers show; flat, one thick floor and taller walls. Pick the cut-out shapes (heart,
-      diamond, circle, star) along the front and ends, the rows, their depths and the wall heights. Stripes cut at
-      whole layers for an AMS. Needs 2 Bunk Bed Rail Clips (separate model).
+      Bedtime books within reach: rows of picture books, front to back. Stepped, each row stands 12 mm higher than
+      the one in front so every row's covers show, on a flat, closed bottom; flat, one thick floor and taller walls.
+      Shapes (heart, diamond, circle, star) are engraved into the front and ends by default, or cut through as an
+      option. Pick the rows, their depths and the wall heights. Stripes cut at whole layers for an AMS. Needs 2 Bunk
+      Bed Rail Clips (separate model). Photos are real prints: the version with books shows the cut-through shapes.
   - name: bunk-storage-tray
     scad: storage-tray.scad
     part: tray
