@@ -8,24 +8,24 @@
 // Brio 4K (Logitech): camera 102 x 27 x 26.5 mm, 65 g; clip 36.3 x 23.8 x 62.7 mm;
 // standard 1/4-20 tripod thread.
 //
-// Hold: the channel is a hair narrower than the edge, so the fingers spring onto it,
-// and each finger can carry a hook (hook_front, hook_back, mm deep) that snaps into
-// the edge's lip: ramped on top so it rides on, flat underneath so it can't pull
-// down. The lip reads 1 to 2 mm with calipers, so part="set" prints every
-// combination of 1 and 2 mm, each marked front-back on the plate ("2-1").
-// The bottom face is flat (checked 2026-11-23).
-// Print in PETG as exported: the sleeve version stands on its end (label up), so the hooks,
-// fingers and lips are all vertical walls; the stud version prints flipped, stud up.
+// Hold: a U round the bottom edge, a hair narrower than it so it springs on. The front
+// finger runs up the whole bezel (front_h) and its nub hooks over the little ledge where the
+// bezel meets the screen; the back finger runs up the flat back (back_h) and its nub tucks in
+// where the back steps. Nubs are ramped on top to ride on, flat underneath so they can't pull
+// down. The nub depth reads 1 to 2 mm with calipers, so part="set" prints every combination,
+// labeled front-back on the front finger ("2-1"). The Brio mount goes below the U (mount);
+// "none" is the clip alone for the fit test.
+// Print in PETG (PLA for a fit test), on its end as exported: every profile stands vertical.
 
 /* [Monitor edge, measure yours] */
 edge_t = 17;       // bottom edge, front face to back face
 grip = 0.3;        // channel this much narrower than edge_t (spring grip)
-front_lip = 5;     // finger height when it has no hook; keep it below the picture (bezel 21)
-back_lip = 5;      // and inside the flat part of the back (6)
-hook_front = 2;    // hook depth on the front finger, mm (0 = none)
-hook_back = 2;     // hook depth on the back finger
-hook_z = 4;        // the hooks' flat undersides, above the bottom edge
-hook_flat = 0.6;   // straight band above each hook's flat before its ramp
+front_h = 21;      // front: bottom edge up to the little ledge where the bezel meets the screen
+back_h = 6;        // back: bottom edge up to where the flat back ends
+hook_clear = 0.3;  // hooks sit this much above front_h / back_h so they clear the ledge
+hook_front = 2;    // nub depth at the top of the front finger, reaching in over the ledge (0 = none)
+hook_back = 2;     // nub depth at the top of the back finger
+hook_flat = 0.6;   // straight band above each nub's flat before its ramp
 
 /* [Clip] */
 ridges = true;     // grip ridges inside the fingers (off only for the rigid fit check)
@@ -37,7 +37,7 @@ floor_t = 4;       // plate under the edge
 // sleeve: the Brio's stand unfolds flat and its end foot (the piece with the rubber pad)
 //   slides into a sleeve under the clip, from the front; its hinges then hang the camera
 //   below the screen, tilt still adjustable. stud: a printed 1/4-20 for a tripod thread.
-mount = "sleeve";  // [sleeve, stud]
+mount = "none";    // [none, sleeve, stud]  none: the monitor clip alone, for the fit test
 foot_w = 36.5;     // the stand's width (calipered 35.85 to 36.46)
 foot_t = 6.5;      // the end foot's thickness, rubber pad included (calipered 6.50)
 foot_clear = 0.4;  // added to width and thickness
@@ -65,8 +65,8 @@ ch = edge_t - grip;
 sw = foot_w + foot_clear; st = foot_t + foot_clear;
 sleeve_outer = sw + 2 * sleeve_wall;
 cw = mount == "sleeve" ? max(width, sleeve_outer) : width;   // clip width along the edge
-function finger_h(hf, hb) = (hf > 0 || hb > 0) ? hook_z + hook_flat + max(hf, hb) : front_lip;   // both tips stand on the bed when printed
-assert(hook_front > 0 || hook_back > 0 || abs(front_lip - back_lip) < 0.01, "front_lip and back_lip must match: both finger tips stand on the bed when printed");
+// each finger runs up to its ledge, then its nub: flat underside on the ledge, ramp above
+function tip_h(h, d) = h + hook_clear + (d > 0 ? hook_flat + d : 0);
 y0 = -wall; y1 = ch + wall;
 
 module stud_thread(l) {   // single-start helix approximation; plenty for a 65 g camera
@@ -98,28 +98,28 @@ function sleeve_bottom() = -floor_t - st - 2;
 // print on its end: every profile (fingers, hooks, sleeve lips) stands straight up, so nothing overhangs
 module on_side() translate([0, 0, cw / 2]) rotate([0, -90, 0]) children();
 
-module hook(d, y, s) {   // s = +1 grows into +y (back finger), -1 into -y (front finger)
-  if (d > 0) translate([-cw / 2, y, hook_z]) rotate([90, 0, 90]) linear_extrude(cw)
+module hook(d, y, s, z) {   // s = +1 grows into +y (back finger), -1 into -y (front finger)
+  if (d > 0) translate([-cw / 2, y, z]) rotate([90, 0, 90]) linear_extrude(cw)
     polygon([[0, 0], [s * d, 0], [s * d, hook_flat], [0, hook_flat + d]]);
 }
 
 function fmt(v) = v == floor(v) ? str(floor(v)) : str(v);
 
 module clip(hf = hook_front, hb = hook_back) {
-  fh = finger_h(hf, hb);
+  ff = tip_h(front_h, hf); fb = tip_h(back_h, hb);
   difference() {
     union() {
       translate([-cw / 2, y0, -floor_t]) cube([cw, y1 - y0, floor_t]);
-      translate([-cw / 2, ch, -eps]) cube([cw, wall, fh + eps]);
-      translate([-cw / 2, y0, -eps]) cube([cw, wall, fh + eps]);
-      hook(hb, 0, 1);
-      hook(hf, ch, -1);
+      translate([-cw / 2, ch, -eps]) cube([cw, wall, ff + eps]);   // front finger (+y), tall
+      translate([-cw / 2, y0, -eps]) cube([cw, wall, fb + eps]);   // back finger, short
+      hook(hb, 0, 1, back_h + hook_clear);
+      hook(hf, ch, -1, front_h + hook_clear);
     }
     // round the tips' inside corners so they start onto the edge
-    for (y = [ch, 0]) translate([-cw / 2 - 1, y, fh - 0.01]) rotate([0, 90, 0]) cylinder(r = 0.8, h = cw + 2, $fn = 4);
-    if (label && mount == "sleeve") translate([cw / 2 - 0.6, (y0 + y1) / 2, -floor_t / 2 + 1]) rotate([90, 0, 90]) linear_extrude(1)
-      text(str(fmt(hf), "-", fmt(hb)), size = 3.4, halign = "center", valign = "center", font = "Liberation Sans:style=Bold");
-    if (label && mount != "sleeve") translate([-cw / 2 + 2.5, ch / 2, -floor_t - eps]) mirror([1, 0, 0]) linear_extrude(0.6)
+    for (t = [[ch, ff], [0, fb]]) translate([-cw / 2 - 1, t[0], t[1] - 0.01]) rotate([0, 90, 0]) cylinder(r = 0.8, h = cw + 2, $fn = 4);
+    if (label && mount != "stud") translate([0, y1 - 0.6, front_h / 2]) rotate([90, 0, 180]) linear_extrude(1)   // outside of the front finger
+      text(str(fmt(hf), "-", fmt(hb)), size = 5, halign = "center", valign = "center", font = "Liberation Sans:style=Bold");
+    if (label && mount == "stud") translate([-cw / 2 + 2.5, ch / 2, -floor_t - eps]) mirror([1, 0, 0]) linear_extrude(0.6)
       rotate([0, 0, 90]) text(str(fmt(hf), "-", fmt(hb)), size = 3.4, halign = "center", valign = "top",
                               font = "Liberation Sans:style=Bold");
   }
@@ -132,6 +132,9 @@ module clip(hf = hook_front, hb = hook_back) {
   }
 }
 
+// the 24G4's bottom edge as calipered, for the picture: the clip doesn't hold the slope behind back_h
+module monitor_shape() color("dimgray", 0.6) translate([-120, 0, 0]) rotate([90, 0, 90]) linear_extrude(240)
+  polygon([[0, 0], [ch, 0], [ch, front_h], [ch - 1.5, front_h], [ch - 1.5, 60], [0, 60]]);   // back above back_h: not measured yet, drawn straight
 module monitor() color("dimgray", 0.6) translate([-120, 0, 0]) cube([240, edge_t - grip, 60]);   // squeezed to the channel: the check treats the clip as rigid
 module brio_ghost() if (mount == "sleeve") color("silver", 0.6) {
   zf = -floor_t - st + foot_clear / 2;
@@ -143,15 +146,15 @@ module brio_ghost() if (mount == "sleeve") color("silver", 0.6) {
   translate([-51, -13.5, -10 - 26.5]) cube([102, 27, 26.5]);               // camera, upside down
 }
 
-if (part == "assembly") { monitor(); color("hotpink") clip(); brio_ghost(); }
+if (part == "assembly") { monitor_shape(); color("hotpink") clip(); if (mount != "none") brio_ghost(); }
 else if (part == "clip") clip();
 else if (part == "monitor") monitor();
 else if (part == "foot") translate([-foot_w / 2, y0 + sleeve_wall + 0.5, -floor_t - st + foot_clear / 2]) cube([foot_w, sleeve_l - 1, foot_t]);   // for print-check
 else if (part == "print") {
-  if (mount == "sleeve") on_side() clip();
-  else translate([0, 0, finger_h(hook_front, hook_back)]) rotate([180, 0, 0]) clip();
+  if (mount != "stud") on_side() clip();
+  else translate([0, 0, tip_h(front_h, hook_front)]) rotate([180, 0, 0]) clip();
 }
 else if (part == "set") for (i = [0 : len(set_sizes) - 1])
-  translate(mount == "sleeve" ? [(i % 2) * 40, floor(i / 2) * 36, 0] : [(i % 2) * (cw + 8), floor(i / 2) * (y1 - y0 + 10), 0])
-    if (mount == "sleeve") on_side() clip(set_sizes[i][0], set_sizes[i][1]);
-    else translate([0, 0, finger_h(set_sizes[i][0], set_sizes[i][1])]) rotate([180, 0, 0]) clip(set_sizes[i][0], set_sizes[i][1]);
+  translate(mount != "stud" ? [(i % 2) * 45, floor(i / 2) * 36, 0] : [(i % 2) * (cw + 8), floor(i / 2) * (y1 - y0 + 10), 0])
+    if (mount != "stud") on_side() clip(set_sizes[i][0], set_sizes[i][1]);
+    else translate([0, 0, tip_h(front_h, set_sizes[i][0])]) rotate([180, 0, 0]) clip(set_sizes[i][0], set_sizes[i][1]);
