@@ -20,3 +20,6 @@ printability:
   - {name: holder, part: {scad: hair-dryer-holder.scad, part: print_holder}}
   - {name: counter clamp (tree supports), part: {scad: hair-dryer-holder.scad, part: print_mount}, steep_limit_mm2: 400}
   - {name: towel bar clamp (tree supports), part: {scad: hair-dryer-holder.scad, part: print_mount, define: {mount: towel-bar}}, steep_limit_mm2: 400}
+  # toothbrush holder: snap clips aren't modeled (rigid), so only printability until the rack is measured
+  - {name: toothbrush holder ring + cup, clips, part: {scad: toothbrush-holder.scad, part: print}}
+  - {name: toothbrush holder slot, hook, part: {scad: toothbrush-holder.scad, part: print, define: {style: slot, mount: hook}}}
