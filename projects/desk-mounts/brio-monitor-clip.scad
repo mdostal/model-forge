@@ -4,7 +4,7 @@
 // its stand still on (flip the picture in Logi Tune / G HUB).
 //
 // Defaults: AOC 24G4, calipered 2026-11-23: bottom edge 17 mm front to back,
-// flat for about 6 mm up the back, bottom bezel 21 mm tall at the front.
+// flat for about 10 mm up the back (first guess 6 was short), bottom bezel 21 mm tall at the front.
 // Brio 4K (Logitech): camera 102 x 27 x 26.5 mm, 65 g; clip 36.3 x 23.8 x 62.7 mm;
 // standard 1/4-20 tripod thread.
 //
@@ -18,19 +18,20 @@
 // Print in PETG (PLA for a fit test), on its end as exported: every profile stands vertical.
 
 /* [Monitor edge, measure yours] */
-edge_t = 17;       // bottom edge, front face to back face
-grip = 0.3;        // channel this much narrower than edge_t (spring grip)
+edge_t = 18.5;     // channel front to back. 17 calipered, but printed: 17 and 17.5 pinched the panel (light patch),
+                   // 18 is snug, 18.5 holds and slides with no pressure (2026-11-24). Print 18.5, or 18 for snug.
+grip = 0;          // channel narrower than edge_t by this much (0: no squeeze; the hooks hold it, not pressure on the panel)
 front_h = 21;      // front: bottom edge up to the little ledge where the bezel meets the screen
-back_h = 6;        // back: bottom edge up to where the flat back ends
+back_h = 10;       // back: bottom edge up to the step (6 rode under it on the first print; retaken 2026-11-24)
 hook_clear = 0.3;  // hooks sit this much above front_h / back_h so they clear the ledge
 hook_front = 2;    // nub depth at the top of the front finger, reaching in over the ledge (0 = none)
-hook_back = 2;     // nub depth at the top of the back finger
+hook_back = 1;     // nub depth at the top of the back finger (2-1 is the tested pair; 3-2 at 19 was tight)
 hook_flat = 0.6;   // straight band above each nub's flat before its ramp
 
 /* [Clip] */
-ridges = true;     // grip ridges inside the fingers (off only for the rigid fit check)
+ridges = false;    // grip ridges inside the fingers (they add squeeze; off by default)
 width = 30;        // along the monitor edge
-wall = 2.4;        // finger thickness
+wall = 1.8;        // finger thickness (thinner flexes more as the hooks snap past the ledges)
 floor_t = 4;       // plate under the edge
 
 /* [Brio mount] */
@@ -57,6 +58,7 @@ part = "assembly"; // [assembly, clip, print, set, monitor, foot]
 set_sizes = [[2, 2], [2, 1], [1, 2], [1, 1]];   // [front, back] hook depths for part="set"
 
 label = true;      // engrave "front-back" hook sizes on the plate
+label_text = "";   // override the engraved label (e.g. the channel width for a width sweep)
 
 /* [Hidden] */
 $fn = 64;
@@ -118,7 +120,7 @@ module clip(hf = hook_front, hb = hook_back) {
     // round the tips' inside corners so they start onto the edge
     for (t = [[ch, ff], [0, fb]]) translate([-cw / 2 - 1, t[0], t[1] - 0.01]) rotate([0, 90, 0]) cylinder(r = 0.8, h = cw + 2, $fn = 4);
     if (label && mount != "stud") translate([0, y1 - 0.6, front_h / 2]) rotate([90, 0, 180]) linear_extrude(1)   // outside of the front finger
-      text(str(fmt(hf), "-", fmt(hb)), size = 5, halign = "center", valign = "center", font = "Liberation Sans:style=Bold");
+      text(label_text != "" ? label_text : str(fmt(hf), "-", fmt(hb)), size = 5, halign = "center", valign = "center", font = "Liberation Sans:style=Bold");
     if (label && mount == "stud") translate([-cw / 2 + 2.5, ch / 2, -floor_t - eps]) mirror([1, 0, 0]) linear_extrude(0.6)
       rotate([0, 0, 90]) text(str(fmt(hf), "-", fmt(hb)), size = 3.4, halign = "center", valign = "top",
                               font = "Liberation Sans:style=Bold");
