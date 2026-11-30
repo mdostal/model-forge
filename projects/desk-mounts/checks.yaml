@@ -5,10 +5,22 @@ cache: output/check
 retention:
   - name: clip on the 24G4's bottom edge (no hooks)
     fixed: [{scad: brio-monitor-clip.scad, part: monitor}]
-    moving: {scad: brio-monitor-clip.scad, part: clip, define: {ridges: false, hook_front: 0, hook_back: 0}}
+    moving: {scad: brio-monitor-clip.scad, part: clip, define: {mount: none, ridges: false, hook_front: 0, hook_back: 0}}
     loads: [+y, -y]
     allow_free: [+x, -x]
     install: -z
+  # the 1/4-20 bolt in its T-slot: it slides in from +x, so +x is free until the camera is screwed on;
+  # pulled down (the camera's weight) and pushed front/back it must bear on the shoulder and slot walls
+  - name: 1/4-20 bolt in the T-slot under the clip
+    fixed: [{scad: brio-monitor-clip.scad, part: clip}]
+    moving: {scad: brio-monitor-clip.scad, part: bolt}
+    loads: [-z, +y, -y, -x]
+    allow_free: [+x, +z]
+    install: +x
 printability:
-  - {name: hook set 2-2 2-1 1-2 1-1 (clip only), part: {scad: brio-monitor-clip.scad, part: set}, bodies: 4}
+  - {name: hook set 2-2 2-1 1-2 1-1 (clip only), part: {scad: brio-monitor-clip.scad, part: set, define: {mount: none}}, bodies: 4}
   - {name: stud version, part: {scad: brio-monitor-clip.scad, part: print, define: {mount: stud}}}
+  - {name: clip + bolt mount 18.5, part: {scad: brio-monitor-clip.scad, part: print, define: {label_text: "18.5"}}}
+  - {name: clip + bolt mount 18, part: {scad: brio-monitor-clip.scad, part: print, define: {edge_t: 18, label_text: "18"}}}
+  - {name: printed 1/4-20 bolts (4), part: {scad: brio-monitor-clip.scad, part: bolt_set}, bodies: 4}
+  - {name: shipped bolt pair (snug marked + loose spare), part: {scad: brio-monitor-clip.scad, part: bolt_pair}, bodies: 2}
