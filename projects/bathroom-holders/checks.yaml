@@ -1,7 +1,7 @@
 # print-check for the bathroom holders: python3 pipeline/print-check/print_check.py projects/bathroom-holders/checks.yaml
 cache: output/check
 retention:
-  - name: counter clamp on a 3/4 in counter edge
+  - name: shelf/counter clamp on the 15.44 mm shelf edge
     fixed: [{scad: hair-dryer-holder.scad, part: ghost}]
     moving: {scad: hair-dryer-holder.scad, part: mount}
     loads: [-z]                   # the dryer's weight; a forward pull is the screw's job
@@ -16,10 +16,23 @@ retention:
     moving: {scad: hair-dryer-holder.scad, part: mounted, define: {mount: towel-bar}}
     loads: [-z, +y, +x, -x]
     install: +z
+  - name: towel bar clamp on the 19 mm bar
+    fixed: [{scad: hair-dryer-holder.scad, part: ghost, define: {mount: towel-bar}}]
+    moving: {scad: hair-dryer-holder.scad, part: mount, define: {mount: towel-bar}}
+    loads: [-z, -y]               # the dryer's weight, and a push toward the wall; rolling round the bar is the foot's job (rotation isn't modeled)
+    allow_free: [+x, -x, +y, +z]  # slides along the bar; snaps on from the back-top
+  - name: wall pad on the foot slab (pinned)
+    fixed: [{scad: hair-dryer-holder.scad, part: mount, define: {mount: towel-bar}}]
+    moving: {scad: hair-dryer-holder.scad, part: pad, define: {mount: towel-bar}}
+    loads: [-z, +z, +x, -x]       # it can't drop, lift or shift sideways off the slab
+    allow_free: [-y, +y]          # along the slab is the pin's job (pins aren't modeled; the wall push is about 11 N for a 0.7 kg dryer)
+    install: -y
 printability:
   - {name: holder, part: {scad: hair-dryer-holder.scad, part: print_holder}}
   - {name: counter clamp (tree supports), part: {scad: hair-dryer-holder.scad, part: print_mount}, steep_limit_mm2: 400}
   - {name: towel bar clamp (tree supports), part: {scad: hair-dryer-holder.scad, part: print_mount, define: {mount: towel-bar}}, steep_limit_mm2: 400}
+  - {name: towel bar sliding wall pad, part: {scad: hair-dryer-holder.scad, part: print_pad}}
+  - {name: pad pins (2), part: {scad: hair-dryer-holder.scad, part: print_pins}, bodies: 2}
   # toothbrush holder: snap clips aren't modeled (rigid), so only printability until the rack is measured
   - {name: toothbrush holder ring + cup, clips, part: {scad: toothbrush-holder.scad, part: print}}
   - {name: toothbrush holder slot, hook, part: {scad: toothbrush-holder.scad, part: print, define: {style: slot, mount: hook}}}
