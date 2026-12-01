@@ -40,8 +40,8 @@ wall = 4;
 // counter: the edge it clamps over
 counter_t = 15.44;  // the owner's shelf over the sink, calipered 2026-11-30 (not 3/4 in)
 counter_clear = 0.6;
-shelf_open = 6;     // shelf clamp: room between the shelf's underside and the jaw, for the screw
-jaw_t = 12;         // jaw thickness: 4 turns of the hand screw's thread
+shelf_open = 2;     // shelf clamp: room between the shelf's underside and the jaw (low profile, like v1)
+jaw_t = 9;          // jaw thickness: 3 turns of the hand screw's thread
 flange = 32;        // how far the top flange reaches back over the counter top
 lip_under = 20;     // how far the lip reaches under the counter's edge (room for the screw)
 screw_d = 3.8;      // a #6 or 3.5 mm wood screw up through the lip into the board's underside; 0 for none
@@ -116,7 +116,7 @@ boss_r = bs_d / 2 + 4;
 // shelf: C-clamp. Top flange over the shelf, the front plate down its edge, a jaw under it with the screw.
 function sh_jaw_top() = -(counter_t + shelf_open);
 function sh_screw_y() = -(wall + 3 + boss_r);
-function sh_screw_l() = jaw_t + shelf_open + 8;   // reaches 2 mm past the underside, and 6 more for a thinner shelf
+function sh_screw_l() = jaw_t + shelf_open + 4;   // short: its knob tucks up inside the front plate's drop (low profile)
 module shelf_mount() {
   ct = counter_t + counter_clear; jt = sh_jaw_top(); dr = max(drop, -jt + jaw_t);
   difference() {
@@ -124,7 +124,7 @@ module shelf_mount() {
       translate([-mount_w / 2, 0, 0]) rotate([90, 0, 90]) linear_extrude(mount_w) union() {
         polygon([[0, -dr], [0, wall], [-(wall + counter_clear + flange), wall], [-(wall + counter_clear + flange), 0], [-wall, 0], [-wall, -dr]]);
         translate([-(wall + 3 + 2 * boss_r), jt - jaw_t]) square([3 + 2 * boss_r + 0.01, jaw_t]);       // the jaw
-        polygon([[-wall, jt], [-wall - 5, jt], [-wall, jt + 5]]);                                          // fillet under the shelf's corner
+        let(fl = min(5, shelf_open - 0.5)) polygon([[-wall, jt], [-wall - fl, jt], [-wall, jt + fl]]);       // fillet under the shelf's corner, below the shelf
       }
       dt_tail(-dr + 2, 0);
     }
@@ -147,7 +147,8 @@ function tb_cy() = -wall - tb_r;                      // bar center (y), z = 0
 tb_t = tb_r * sin(45);                                // the V's tangent points
 tb_apex = tb_r * sqrt(2);
 tb_ws_z = -(tb_r + bs_d / 2 + 1.5);                   // the screw: right under the bar, the catch
-tb_tail = tb_ws_z - bs_knob_d / 2 - 2;                // the holder's tail starts under the screw's knob
+knob_room = 8;                                        // room between the knob and the holder's top, so it turns without rubbing
+tb_tail = tb_ws_z - bs_knob_d / 2 - knob_room;        // the holder's tail starts under the screw's knob
 tb_e = 8;                                             // knob off the boss at this wall_gap: turn it out to go farther
 function tb_wall_y() = tb_cy() - bar_d / 2 - wall_gap;
 function tb_screw_l() = floor(tb_e - tb_wall_y());    // knob face to tip (just short of the wall; turn out to touch)
