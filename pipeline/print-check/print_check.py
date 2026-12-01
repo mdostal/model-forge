@@ -144,11 +144,47 @@ def check_retention(item, base, cache, rep):
             rep.add("PASS", f"retention / {name}", f"holds against {load} ({LOAD_WORDS.get(load, load)}), "
                     f"moves {free[load]:.1f} mm before it bears", data)
     install = item.get("install")
-    if install and install not in loose:
+    if install is None:
+        rep.add("WARN", f"retention / {name}", "no install motion given: say how it goes on (install: +z, or a path), "
+                "or nothing checks that it can get there", data)
+    elif isinstance(install, list):
+        check_install_path(item, base, cache, rep, fixed)
+    elif install not in loose:
         rep.add("FAIL", f"retention / {name}", f"can't go on along {install} as intended (free {free[install]:.1f} mm)", data)
-    extra = [k for k in loose if k != install and k not in item.get("loads", ["-z"]) and k not in item.get("allow_free", [])]
+    first = install[-1]["dir"] if isinstance(install, list) else install   # the last install move is the first way off
+    extra = [k for k in loose if k != first and k not in item.get("loads", ["-z"]) and k not in item.get("allow_free", [])]
     if extra:
         rep.add("WARN", f"retention / {name}", f"also free along {', '.join(extra)}; confirm nothing pushes that way", data)
+
+
+def check_install_path(item, base, cache, rep, fixed):
+    """`install` as a path: the moves that put the part on, in order, e.g. [{dir: +z, mm: 30}, {dir: +y, mm: 22}].
+    Walk it backwards from where the part sits (taken from `install_part`, the part as you hold it while
+    fitting it: screws backed off, feet wound in; default the moving part): each move reversed must be
+    free for its mm, and the last one taken off must free it completely. Catches a ring that only goes on
+    over the end of a bar, a clamp whose screw is in the way, a foot that hits the wall on the way in."""
+    name = item["name"]
+    moving = export(item.get("install_part", item["moving"]), base, cache)[0]
+    overlap = (to_manifold(fixed) ^ to_manifold(moving)).volume()
+    if overlap > 0.5:
+        rep.add("FAIL", f"install / {name}", f"in the install pose the parts overlap by {overlap:.1f} mm3")
+        return
+    path = item["install"]
+    pos = np.zeros(3)
+    steps = []
+    for k, step in enumerate(reversed(path)):
+        d = -np.array(DIRS[step["dir"]], float)
+        last = k == len(path) - 1
+        need = float(step.get("mm", item.get("reach", 30))) if not last else float(item.get("reach", 30))
+        m = moving.copy(); m.apply_translation(pos)
+        got = free_travel(fixed, m, d, need + 0.5)
+        if got + 1e-6 < need:
+            rep.add("FAIL", f"install / {name}", f"can't get on along {' then '.join(s['dir'] for s in path)}: "
+                    f"backing it off, the {step['dir']} move is blocked after {got:.1f} of {need:.0f} mm")
+            return
+        pos = pos + d * need
+        steps.append(f"{step['dir']} {need:.0f} mm")
+    rep.add("PASS", f"install / {name}", f"goes on along {' then '.join(s['dir'] for s in path)} with nothing in the way")
 
 
 # ---------- seat ----------
