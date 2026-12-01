@@ -5,12 +5,11 @@
 //   mount = "shelf": a C-clamp over a shelf or counter edge; a big hand screw tightens up
 //           against the underside (no drilling). The default.
 //   mount = "counter": the same edge clamp held by one wood screw up into the underside (option)
-//   mount = "towel-bar": goes on without taking the bar down: lower it over the bar so the bar
-//           passes up through the open slot, slide it forward so the bar sits over the jaw, and
-//           tighten the hand screw: it pushes the bar up into a V, so it can't roll round the bar.
-//           Nothing touches the wall and nothing to measure but the bar.
-//   mount = "towel-bar-ring": the same with the slot closed, for a bar you take down to fit it
-//           (slide it on from the end): the most stable.
+//   mount = "towel-bar": goes on without taking the bar down: drop it over the bar, then push the long
+//           hand screw in from the front, under the bar and out the back until its tip meets the
+//           wall. The screw is the catch (the bar can't come out) and the wall foot (it can't roll).
+//   mount = "towel-bar-ring": closed under the bar too, for a bar you take down to fit it (slide it
+//           on from the end); same wall screw.
 //
 // Sizes: the Supersonic's head is about 77 x 98 mm (Dyson US tech spec). Dyson
 // standardizes on 38 mm handles, not confirmed for this model: measure yours and
@@ -137,46 +136,48 @@ module shelf_screw(tight = true) {   // knob down, tip up against the underside 
   translate([0, sh_screw_y(), tip - sh_screw_l() - bs_knob_h]) big_screw(sh_screw_l());
 }
 
-// towel bar: a V-cap over the bar, a back leg behind it, a jaw under it from the back leg with the
-// clamp screw, and an open slot between the jaw and the front plate. Lower it over the bar (the bar
-// goes up through the slot), slide it forward so the bar sits over the jaw, tighten: the screw
-// pushes the bar up into the V, three lines of contact, so the dryer's weight can't roll it round
-// the bar and nothing touches the wall.
+// towel bar: an inverted U with a V-cap drops straight over the bar. One long hand screw then goes in
+// from the front, under the bar (the catch: the bar can't come back out the bottom), through the back
+// leg and out to the wall: its tip is the wall foot, so the dryer's weight can't roll it round the bar.
+// Turn the knob to set it against the wall. The screw sits low, under the holder, for leverage.
+wall_gap = 53.75;   // bar's back to the wall, level with the bar's center (the owner's: 47 mm calipers + 1/4 in tape)
 tb_r = (bar_d + bar_clear) / 2;
-tb_gap = bar_d + 1.5;                       // the slot the bar passes up through
-tb_cap = 5; tb_back = 5;
-tb_drop = 5;                                // the bar rides this far down on the jaw while it slides
-function tb_cy() = -wall - tb_gap - (bs_knob_d / 2 + 0.5);   // bar center (y), z = 0; the jaw tip clears the knob
-function tb_jaw_top() = -(tb_r + tb_drop);
-function tb_clamp_l() = jaw_t + tb_drop + 2;   // up to the bar, plus 2 mm of squeeze
-function tb_slide() = (tb_cy() + bs_knob_d / 2 + 0.5 - wall) / 2 - tb_cy();   // slot center to bar center
-tb_t = tb_r * sin(45);                      // the V's tangent points, either side of the bar's top
+tb_cap = 5; tb_back = 8;
+function tb_cy() = -wall - tb_r;                      // bar center (y), z = 0
+tb_t = tb_r * sin(45);                                // the V's tangent points
 tb_apex = tb_r * sqrt(2);
+tb_ws_z = -(tb_r + bs_d / 2 + 1.5);                   // the screw: right under the bar, the catch
+tb_tail = tb_ws_z - bs_knob_d / 2 - 2;                // the holder's tail starts under the screw's knob
+tb_e = 8;                                             // knob off the boss at this wall_gap: turn it out to go farther
+function tb_wall_y() = tb_cy() - bar_d / 2 - wall_gap;
+function tb_screw_l() = floor(tb_e - tb_wall_y());    // knob face to tip (just short of the wall; turn out to touch)
+function tb_low() = tb_tail - bar_drop;
 module towel_mount(ring = false) {
-  r = tb_r; cy = tb_cy(); jt = tb_jaw_top(); y_front = -wall; top = tb_apex + tb_cap;
-  y_jaw_tip = ring ? y_front : cy + bs_knob_d / 2 + 0.5;
-  y_back = cy - r - tb_back;
+  r = tb_r; cy = tb_cy(); y_front = -wall; top = tb_apex + tb_cap; y_back = cy - r - tb_back;
   difference() {
     union() {
       translate([-mount_w / 2, 0, 0]) rotate([90, 0, 90]) linear_extrude(mount_w) union() {
-        translate([y_front, -bar_drop]) square([wall, bar_drop + top]);                                // front plate (tail on its face)
-        polygon([[y_back, top], [y_front + 0.01, top], [y_front + 0.01, r + 0.5], [cy + tb_t, r + 0.5], // cap: flat over the slot,
-                 [cy + tb_t, tb_t], [cy, tb_apex], [cy - r, tb_apex - r], [y_back, tb_apex - r]]);      //   then the V over the bar
-        translate([y_back, jt - jaw_t]) square([tb_back, tb_apex - r - (jt - jaw_t) + 0.01]);          // back leg
-        translate([y_back, jt - jaw_t]) square([y_jaw_tip - y_back, jaw_t]);                           // jaw
-        if (!ring) polygon([[y_front, r + 0.5], [y_front - 5, r + 0.5], [y_front, r - 4.5]]);          // fillet, cap to plate
+        translate([y_front, tb_low()]) square([wall, top - tb_low()]);                                   // front plate (tail on its face)
+        polygon([[y_back, top], [y_front + 0.01, top], [y_front + 0.01, tb_t], [cy + tb_t, tb_t],         // cap with the V
+                 [cy, tb_apex], [cy - tb_t, tb_t], [cy - r, tb_t], [cy - r, top]]);
+        translate([y_back, tb_ws_z - boss_r]) square([tb_back, top - (tb_ws_z - boss_r)]);                 // back leg, down past the screw
+        if (ring) translate([y_back, -r - 6]) square([-y_back - wall + 0.01, 6 - 0.5]);                   // ring: closed under the bar
       }
-      dt_tail(-bar_drop + 2, 0);
+      dt_tail(tb_tail - bar_drop + 2, tb_tail);
     }
-    translate([0, cy, jt - jaw_t]) big_screw_hole(jaw_t);
+    translate([-mount_w / 2 - 1, 0, 0]) rotate([90, 0, 90]) linear_extrude(mount_w + 2) translate([cy, 0]) circle(r = r);   // the bar
+    // one continuous thread through the front plate and the back leg (the same helix, so the screw runs through both);
+    // nothing sits under the bar, so the U drops straight on
+    translate([0, 0.5, tb_ws_z]) rotate([90, 0, 0]) big_screw_hole(0.5 - y_back + 1);
   }
 }
-module towel_screws(tight = true) {
-  tip = tight ? -bar_d / 2 - 0.3 : tb_jaw_top() - 1;
-  translate([0, tb_cy(), tip - tb_clamp_l() - bs_knob_h]) big_screw(tb_clamp_l());
+function tail_top() = (mount == "towel-bar" || mount == "towel-bar-ring") ? tb_tail : 0;
+module towel_screws(tight = true) {   // knob in front; tight = tip on the wall, else wound back to just past the back leg
+  e = tight ? tb_e : tb_screw_l() + (tb_cy() - tb_r - tb_back) - 3;
+  translate([0, e + bs_knob_h, tb_ws_z]) rotate([90, 0, 0]) big_screw(tb_screw_l());
 }
-function mount_screw_ls() = mount == "shelf" ? [sh_screw_l()] : (mount == "towel-bar" || mount == "towel-bar-ring") ? [tb_clamp_l()] : [];
-echo(SCREWS = mount_screw_ls(), SLIDE = tb_slide());
+function mount_screw_ls() = mount == "shelf" ? [sh_screw_l()] : (mount == "towel-bar" || mount == "towel-bar-ring") ? [tb_screw_l()] : [];
+echo(SCREWS = mount_screw_ls(), WALL_Y = tb_wall_y());
 
 module the_mount() {
   if (mount == "counter") difference() { counter_mount(); counter_screw_hole(); }
@@ -189,12 +190,13 @@ module the_ghost() {
   if (mount == "counter" || mount == "shelf") counter_ghost();
   else color("silver", 0.5) {   // the bar where it sits, and the wall
     translate([-150, tb_cy(), 0]) rotate([0, 90, 0]) cylinder(d = bar_d, h = 300);
+    translate([-150, tb_wall_y() - 10, -150]) cube([300, 10, 250]);
   }
 }
 
-if (part == "assembly") { the_ghost(); color("orchid") the_mount(); color("plum") holder(); color("white") the_screws(); }
+if (part == "assembly") { the_ghost(); color("orchid") the_mount(); color("plum") translate([0, 0, tail_top()]) holder(); color("white") the_screws(); }
 else if (part == "ghost") the_ghost();
-else if (part == "mounted") holder();   // the holder where it sits on the mount: its socket roof on the tail's top
+else if (part == "mounted") translate([0, 0, tail_top()]) holder();   // the holder where it sits on the mount: its socket roof on the tail's top
 else if (part == "holder") holder();
 else if (part == "mount") the_mount();
 else if (part == "print_holder") translate([0, 0, dt_roof()]) rotate([180, 0, 0]) holder();

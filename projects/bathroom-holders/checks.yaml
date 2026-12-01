@@ -17,15 +17,14 @@ retention:
     moving: {scad: hair-dryer-holder.scad, part: mounted}
     loads: [-z, +y, +x, -x]
     install: +z                   # a single direction is the way it comes off: the holder lifts off its tail
-  # towel bar: lower it over the bar (the bar goes up through the slot and rests on the jaw), slide it
-  # forward so the bar is over the screw, tighten (the screw lifts the bar 5 mm into the V)
-  - name: towel-bar clamp on the 19 mm bar (lift and slide, hand screw)
+  # towel bar: drop it over the bar, then the long screw goes in from the front under the bar and out to the wall
+  - name: towel-bar clamp on the 19 mm bar (drop on, screw catch + wall foot)
     fixed: [{scad: hair-dryer-holder.scad, part: ghost, define: {mount: towel-bar}}]
     moving: {scad: hair-dryer-holder.scad, part: clamped, define: {mount: towel-bar}}
-    install_part: {scad: hair-dryer-holder.scad, part: installing, define: {mount: towel-bar}}
-    install: [{dir: -z, mm: 40}, {dir: +y, mm: 23.75}, {dir: -z, mm: 5}]
-    loads: [-z, +z, +y, -y]       # weight, a bump up, pulled off forward, pushed to the wall
-    allow_free: [+x, -x]          # along the bar, and rolling round it: the screw clamping the bar into the V (friction, not modeled)
+    install_part: {scad: hair-dryer-holder.scad, part: mount, define: {mount: towel-bar}}
+    install: [{dir: -z, mm: 40}]  # drops straight on (screw out)
+    loads: [-z, +z, +y, -y]       # weight; lifted (the screw catches the bar); pulled off; pushed to the wall (the screw's tip)
+    allow_free: [+x, -x]          # along the bar (friction); rolling round it is stopped by the screw on the wall (rotation isn't modeled)
     reach: 60
   - name: holder on the towel-bar clamp
     fixed: [{scad: hair-dryer-holder.scad, part: mount, define: {mount: towel-bar}}]
@@ -36,7 +35,7 @@ retention:
   - name: towel-bar ring (option, bar taken down)
     fixed: [{scad: hair-dryer-holder.scad, part: ghost, define: {mount: towel-bar-ring}}]
     moving: {scad: hair-dryer-holder.scad, part: clamped, define: {mount: towel-bar-ring}}
-    install: +x
+    install: +x                   # slides on over the bar's end (bar taken down)
     loads: [-z, +z, +y, -y]
     allow_free: [-x]
     reach: 60
