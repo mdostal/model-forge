@@ -154,6 +154,7 @@ printability:
   - {name: tissue tray, part: {scad: tissue-holder.scad, part: holder}}
   - {name: j clip doubled nub (supported), part: {scad: clip.scad, define: {catch: j, nub_h: 4}}, max_ledge_mm: 45}
   - {name: book holder, part: {scad: book-holder.scad, part: holder}}
+  - {name: book holder cut-out shapes, part: {scad: book-holder.scad, part: holder, define: {shape_style: cutout}}}
   - {name: flat book holder, part: {scad: book-holder.scad, part: holder, define: {layout: flat}}}
   - {name: small storage tray, part: {scad: storage-tray.scad, part: tray, define: {size: small}}}
   - {name: large storage tray, part: {scad: storage-tray.scad, part: tray, define: {size: large}}}

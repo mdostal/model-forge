@@ -11,12 +11,13 @@
 // 7.5-8.5) and board books about 6x6 in (Blurb and Reedsy trim-size guides).
 // The walls hold the lower part of a standing book; tops stick up to grab.
 //
-// Cut-out shapes on the front and ends: heart, diamond, circle (a drop with a
-// pointed top) or star, chosen per position and sized to fit.
+// Shapes on the front and ends: heart, diamond, circle (a drop with a pointed
+// top) or star, chosen per position and sized to fit, engraved into a solid wall
+// (shape_style engraved, the default) or cut through it (cutout).
 //
-// Print upright as modeled, no supports: the floor sits on the bed, the raised
-// steps are hollow with short bridged tops, and every cutout's top is pointed
-// at 45 degrees or narrow enough to bridge.
+// Print upright as modeled, no supports: the flat, closed bottom sits on the bed,
+// the raised steps are solid (the slicer infills them), and every cut-out's top is
+// pointed at 45 degrees or narrow enough to bridge.
 
 use <rail-clip.scad>
 
@@ -26,7 +27,7 @@ width = 230;        // inside, along the rail (the tissue holder's is 232)
 rows = 3;           // [1:1:4] rows of books, front to back
 row_d = 30;         // front row's inside depth: 2-3 picture books
 back_d = 35;        // every row behind it: 3 hardcovers or a thick board book
-step = 20;          // stepped: how much higher each row's floor is than the row in front
+step = 12;          // stepped: how much higher each row's floor is than the row in front (v2: 12, so every row sits deeper behind its wall)
 front_h = 60;       // the front wall, above the front row's floor
 lip = 55;           // stepped: the divider in front of each back row, above that row's floor
 back_h = 80;        // the back wall, above the back row's floor
@@ -37,6 +38,8 @@ front_shapes = ["heart", "diamond", "heart", "circle", "heart"]; // left to righ
 // heart, diamond and circle print clean upright. "star" works but the tops of its side arms are a near-flat
 // 9 mm overhang (print-check WARNs): expect a little sag there.
 end_shapes = ["heart"];  // on each end wall, rail side to front
+shape_style = "engraved"; // [engraved, cutout] engraved: pressed into a solid wall (no holes, nothing hangs in mid-air); cutout: through the wall
+engrave_d = 0.8;    // engraved: how deep
 shape_size = 26;    // [12:1:40] each shape's height
 shape_frac = 0.5;   // [0.3:0.05:0.7] shape center height, as a fraction of the wall below the next row
 
@@ -65,6 +68,8 @@ $fn = 40;
 eps = 0.01;
 
 stepped = layout == "stepped";
+cut = shape_style == "cutout";
+assert(shape_style == "engraved" || shape_style == "cutout", str("book-holder: unknown shape_style ", shape_style));
 floor_t = stepped ? floor_t0 : flat_floor_t;
 st = stepped ? step : 0;
 // rows numbered from the front (room side, k = 0) to the back (rail side, k = rows - 1)
@@ -139,11 +144,8 @@ module body() {
           translate([-ow / 2 - 1, ya - eps, bot + front_top(k)]) cube([ow + 2, yb - ya + 2 * eps, oh]);
           if (k < rows - 1) translate([-ow / 2 - 1, row_y0(k) - eps, bot + end_top(k)]) cube([ow + 2, d(k) + 2 * eps, oh]);
         }
-        // hollow under the raised floors, open to the bed: steps print as thin walls with bridged tops
-        if (stepped) for (k = [1 : rows - 1])
-          let (hw = min(d(k) - 2 * wall, 26))   // bridged top no wider than 26 mm
-          translate([-width / 2, row_y0(k) + (d(k) - hw) / 2, bot - 1])
-            cube([width, hw, floor_z(k) - floor_t + 1]);
+        // v2: the raised floors are solid in the model, so the bottom prints flat and closed; the slicer fills them
+        // with its sparse infill, which costs little (v1's hollows open to the bed showed as two channels underneath)
       }
     }
     // front wall shapes, centered in the front row's wall
@@ -151,7 +153,7 @@ module body() {
     if (n > 0) for (i = [0 : n - 1]) if (front_shapes[i] != "")
       // as seen from the room the viewer's left is +X
       translate([width / 2 - (i + 0.5) * width / n, y0 + od + 1, bot + floor_z(0) + front_h * shape_frac])
-        rotate([90, 0, 0]) linear_extrude(wall + 2) shape2d(front_shapes[i], shape_size);
+        rotate([90, 0, 0]) linear_extrude(cut ? wall + 2 : engrave_d + 1) shape2d(front_shapes[i], shape_size);
     // end wall shapes, one per listed row position, rail side to front
     m = len(end_shapes);
     if (m > 0) for (s = [-1, 1], j = [0 : m - 1]) if (end_shapes[j] != "") {
@@ -159,8 +161,8 @@ module body() {
       k = len([for (r = [0 : rows - 1]) if (row_y0(r) > yc) r]);   // the row this spot is beside
       h = min(end_top(min(k, rows - 1)), front_top(min(k, rows - 1)));   // the end wall is solid at least this high there
       zc = bot + min(h * shape_frac, h - shape_size / 2 - 8);
-      translate([s * (ow / 2 + 1), yc, zc]) rotate([0, 0, 90]) rotate([90, 0, 0])
-        linear_extrude(wall + 2, center = true) shape2d(end_shapes[j], shape_size);
+      translate([s * (cut ? ow / 2 + 1 : ow / 2), yc, zc]) rotate([0, 0, 90]) rotate([90, 0, 0])
+        linear_extrude(cut ? wall + 2 : 2 * engrave_d, center = true) shape2d(end_shapes[j], shape_size);
     }
   }
 }
