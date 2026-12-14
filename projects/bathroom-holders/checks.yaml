@@ -1,0 +1,57 @@
+# print-check for the bathroom holders: python3 pipeline/print-check/print_check.py projects/bathroom-holders/checks.yaml
+# Every mounted part says how it goes on (install: a direction, or a path of moves with the screws backed
+# off), so a part that can only go on by taking the bar down fails here, not on the wall.
+cache: output/check
+retention:
+  # shelf C-clamp, hand screw tight against the 15.44 mm shelf's underside
+  - name: shelf clamp on the 15.44 mm shelf (hand screw)
+    fixed: [{scad: hair-dryer-holder.scad, part: ghost}]
+    moving: {scad: hair-dryer-holder.scad, part: clamped}
+    install_part: {scad: hair-dryer-holder.scad, part: installing}
+    install: [{dir: -y, mm: 40}]  # a path is the moves that put it on: slide straight onto the edge, screw backed off
+    loads: [-z, +z]               # the dryer's weight; a bump from below
+    allow_free: [+x, -x, +y]      # along the edge and straight forward: the screw's clamp (friction, not modeled)
+    reach: 40
+  - name: holder on the shelf clamp
+    fixed: [{scad: hair-dryer-holder.scad, part: mount}]
+    moving: {scad: hair-dryer-holder.scad, part: mounted}
+    loads: [-z, +y, +x, -x]
+    install: +z                   # a single direction is the way it comes off: the holder lifts off its tail
+  # towel bar: drop it over the bar, then the long screw goes in from the front under the bar and out to the wall
+  - name: towel-bar clamp on the 19 mm bar (drop on, screw catch + wall foot)
+    fixed: [{scad: hair-dryer-holder.scad, part: ghost, define: {mount: towel-bar}}]
+    moving: {scad: hair-dryer-holder.scad, part: clamped, define: {mount: towel-bar}}
+    install_part: {scad: hair-dryer-holder.scad, part: mount, define: {mount: towel-bar}}
+    install: [{dir: -z, mm: 40}]  # drops straight on (screw out)
+    loads: [-z, +z, +y, -y]       # weight; lifted (the screw catches the bar); pulled off; pushed to the wall (the screw's tip)
+    allow_free: [+x, -x]          # along the bar (friction); rolling round it is stopped by the screw on the wall (rotation isn't modeled)
+    reach: 60
+  - name: holder on the towel-bar clamp
+    fixed: [{scad: hair-dryer-holder.scad, part: mount, define: {mount: towel-bar}}]
+    moving: {scad: hair-dryer-holder.scad, part: mounted, define: {mount: towel-bar}}
+    loads: [-z, +y, +x, -x]
+    install: +z                   # a single direction is the way it comes off: the holder lifts off its tail
+  # the ring option: the bar comes down and slides through it from the end
+  - name: towel-bar ring (option, bar taken down)
+    fixed: [{scad: hair-dryer-holder.scad, part: ghost, define: {mount: towel-bar-ring}}]
+    moving: {scad: hair-dryer-holder.scad, part: clamped, define: {mount: towel-bar-ring}}
+    install: +x                   # slides on over the bar's end (bar taken down)
+    loads: [-z, +z, +y, -y]
+    allow_free: [-x]
+    reach: 60
+  # the screw-into-the-board option
+  - name: counter clamp with a wood screw (option)
+    fixed: [{scad: hair-dryer-holder.scad, part: ghost, define: {mount: counter}}]
+    moving: {scad: hair-dryer-holder.scad, part: mount, define: {mount: counter}}
+    install: +y
+    loads: [-z]
+    allow_free: [+x, -x, +y, +z]  # the wood screw up into the underside holds +y and +z (not modeled)
+printability:
+  - {name: holder, part: {scad: hair-dryer-holder.scad, part: print_holder}}
+  - {name: shelf clamp, part: {scad: hair-dryer-holder.scad, part: print_mount}, steep_limit_mm2: 400}
+  - {name: towel-bar clamp, part: {scad: hair-dryer-holder.scad, part: print_mount, define: {mount: towel-bar}}, steep_limit_mm2: 400}
+  - {name: shelf hand screw, part: {scad: hair-dryer-holder.scad, part: print_screws}}
+  - {name: towel-bar hand screw, part: {scad: hair-dryer-holder.scad, part: print_screws, define: {mount: towel-bar}}}
+  # toothbrush holder: snap clips aren't modeled (rigid), so only printability until the rack is measured
+  - {name: toothbrush holder ring + cup, clips, part: {scad: toothbrush-holder.scad, part: print}}
+  - {name: toothbrush holder slot, hook, part: {scad: toothbrush-holder.scad, part: print, define: {style: slot, mount: hook}}}
