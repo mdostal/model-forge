@@ -1,0 +1,116 @@
+# Brand system for model-forge
+# Derived non-interactively from README.md, ROADMAP.md, lib/model-forge, and pipeline tools.
+# Assumptions:
+#   - Target audience: makers, 3D-printing engineers, OpenSCAD authors, and print-shop operators.
+#   - Aesthetic: precision workshop / technical blueprint + extruded copper filament warmth.
+#   - Dual-theme accessible (WCAG AA/AAA) across drafting-vellum light and cast-iron dark surfaces.
+name: "model-forge"
+colors:
+  primary:
+    name: "Forge Copper"
+    hex: "#B83B0B"
+    rgb: "rgb(184, 59, 11)"
+    cmyk: "cmyk(0, 68, 94, 28)"
+    pms: "PMS 1675 C"
+    usage: "Primary CTAs, active step indicators, extrusion highlights, focus accents"
+  primary_dark:
+    name: "Molten Filament"
+    hex: "#FB923C"
+    rgb: "rgb(251, 146, 60)"
+    cmyk: "cmyk(0, 42, 76, 2)"
+    pms: "PMS 1505 C"
+    usage: "Primary accent on dark cast-iron surfaces (high contrast >= 8:1)"
+  secondary:
+    name: "Caliper Teal"
+    hex: "#0F766E"
+    rgb: "rgb(15, 118, 110)"
+    cmyk: "cmyk(87, 0, 7, 54)"
+    pms: "PMS 7474 C"
+    usage: "Verification badges, pass states, technical blueprint lines, secondary links"
+  secondary_dark:
+    name: "Blueprint Cyan"
+    hex: "#2DD4BF"
+    rgb: "rgb(45, 212, 191)"
+    cmyk: "cmyk(79, 0, 10, 17)"
+    pms: "PMS 3255 C"
+    usage: "Verification pass states and technical links on dark surfaces"
+  neutral:
+    name: "Graphite Ink"
+    hex: "#1E242B"
+    rgb: "rgb(30, 36, 43)"
+    cmyk: "cmyk(30, 16, 0, 83)"
+    pms: "PMS 432 C"
+    usage: "Primary headings, body copy, technical borders on light surfaces"
+  neutral_muted:
+    name: "Drafting Slate"
+    hex: "#4B5563"
+    rgb: "rgb(75, 85, 99)"
+    cmyk: "cmyk(24, 14, 0, 61)"
+    pms: "PMS Cool Gray 11 C"
+    usage: "Secondary copy, dimension captions, metadata on light surfaces"
+  surface:
+    name: "Drafting Vellum"
+    hex: "#FAF8F5"
+    rgb: "rgb(250, 248, 245)"
+    cmyk: "cmyk(0, 1, 2, 2)"
+    pms: "PMS Warm Gray 1 C"
+    usage: "Light page background, drafting sheet canvas"
+  surface_elevated:
+    name: "Clean Cardstock"
+    hex: "#FFFFFF"
+    rgb: "rgb(255, 255, 255)"
+    cmyk: "cmyk(0, 0, 0, 0)"
+    pms: "PMS White"
+    usage: "Elevated cards, interactive preview panels, tables in light mode"
+  surface_dark:
+    name: "Cast Iron"
+    hex: "#111317"
+    rgb: "rgb(17, 19, 23)"
+    cmyk: "cmyk(26, 17, 0, 91)"
+    pms: "PMS Black 6 C"
+    usage: "Dark mode page background"
+  surface_dark_elevated:
+    name: "Anvil Slate"
+    hex: "#1B1F27"
+    rgb: "rgb(27, 31, 39)"
+    cmyk: "cmyk(31, 21, 0, 85)"
+    pms: "PMS 433 C"
+    usage: "Elevated cards and panels in dark mode"
+typography:
+  heading_font: "Space Grotesk"
+  body_font: "IBM Plex Sans"
+  mono_font: "JetBrains Mono"
+  scale: [12, 14, 16, 20, 24, 32, 44]
+  weights:
+    - weight: 400
+      name: "Regular"
+      usage: "Body copy, specifications, table cells"
+    - weight: 500
+      name: "Medium"
+      usage: "Navigation links, dimension labels, badges"
+    - weight: 600
+      name: "SemiBold"
+      usage: "Subheadings, interactive tabs, card titles"
+    - weight: 700
+      name: "Bold"
+      usage: "Hero headlines, primary actions, section titles"
+  usage_guidance: "Use Space Grotesk for headings and numeric callouts, IBM Plex Sans for body prose, and JetBrains Mono with tabular numerals for CLI commands, YAML, OpenSCAD snippets, and millimeter measurements."
+spacing:
+  base: 4
+  scale: [4, 8, 12, 16, 24, 32, 48, 64]
+radius:
+  small: 4
+  medium: 8
+  large: 14
+  full: 9999
+personality:
+  statement: "Precision-first open-source CAD and print-verification tooling that turns caliper measurements, photos, and prompts into 3D models you truly own."
+  tone: "Measured, pragmatic, workshop-tested, honest"
+  voice_principles:
+    - "Match the tool to the part — never hype AI generation where calipers and OpenSCAD win."
+    - "Show exact millimeters, tolerances, and preflight proofs instead of vague promises."
+    - "Own your geometry — readable SCAD and YAML pipelines over locked black-box formats."
+concept_directions:
+  - "minimal isometric 3D extruded cube emerging from an angular forge bracket, clean geometric vector mark in forge copper orange and deep teal"
+  - "precision vernier caliper jaws framing a faceted 3D prism, Swiss technical drafting emblem, bold geometric monoline"
+  - "bold geometric M monogram built from stacked 3D printing extrusion layers and a chamfered L-bracket, flat two-color mark"
