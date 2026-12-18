@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>model-forge — Calipers, Photos &amp; Prompts to Verified 3D Models</title>
+  <meta name="description" content="Open-source parametric OpenSCAD library, caliper-to-STL CLI generators, and automated print/slice preflight checks for owning every 3D model you print." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="favicon-32x32.png" sizes="32x32" type="image/png" />
+  <link rel="icon" href="favicon-192x192.png" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="tokens.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="#main">
+        <img src="assets/logo.svg" alt="" width="28" height="28" />
+        <span>model-forge</span>
+      </a>
+      <nav class="header-nav" aria-label="Primary">
+        <a class="nav-extra" href="#preview">Preview</a>
+        <a href="#capabilities">Tools</a>
+        <a class="nav-extra" href="#projects">Models</a>
+        <a href="#quickstart">Quickstart</a>
+        <a href="https://github.com/mdostal/model-forge">GitHub</a>
+      </nav>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Switch to dark mode" aria-pressed="false">Dark mode</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">MIT framework code &middot; OpenSCAD + Node + Python</span>
+          <h1 id="hero-title">Turn calipers and photos into verified 3D models you own.</h1>
+          <p class="hero-lead">
+            Write replacement parts and custom organizers in plain-text YAML and OpenSCAD, then verify retention, overhangs, and bed temps before printing.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#quickstart">Quickstart &amp; Install</a>
+            <a class="btn btn-secondary" href="https://github.com/mdostal/model-forge">View on GitHub</a>
+          </div>
+          <ul class="hero-proof">
+            <li><strong>Own every STL</strong><span>Plain SCAD &amp; YAML, zero lock-in</span></li>
+            <li><strong>6-Axis Preflight</strong><span>Retention, seat &amp; bed checks</span></li>
+            <li><strong>44 Tests Passing</strong><span>28 Node + 16 Python tests</span></li>
+          </ul>
+        </div>
+
+        <figure class="hero-visual">
+          <div class="hero-visual-bar">
+            <span>example bracket &middot; 45 &times; 40 &times; 22 mm</span>
+            <span class="pass-pill">
+              <svg id="hero-pass-check" class="mk-check" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="10.5" />
+                <path d="M7 12.5l3.2 3.2L17 9" pathLength="24" />
+              </svg>
+              PREFLIGHT PASS
+            </span>
+          </div>
+          <svg class="hero-svg" viewBox="0 0 420 260" role="img" aria-labelledby="hero-svg-title hero-svg-desc">
+            <title id="hero-svg-title">Parametric L-bracket blueprint schematic</title>
+            <desc id="hero-svg-desc">Isometric L-bracket with 45 mm vertical face, 40 mm base, 4.38 mm PLA wall thickness derived from 2.5 mm metal, 3.29 mm bend radius, a countersunk 6 mm hole and a slotted mount. An illustrative example, not a measured part.</desc>
+            <rect x="8" y="8" width="404" height="244" rx="8" fill="var(--bg-subtle)" stroke="var(--border)" stroke-width="1.5" />
+            <polygon points="116,46 144,62 144,160 250,220 222,236 116,176" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" />
+            <polygon points="144,62 168,48 168,146 274,206 250,220 144,160" fill="var(--bg-elevated)" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" />
+            <polygon points="116,46 140,32 168,48 144,62" fill="var(--accent)" opacity="0.22" stroke="var(--accent)" stroke-width="2" />
+            <ellipse cx="130" cy="102" rx="7" ry="11" fill="var(--bg)" stroke="var(--secondary)" stroke-width="2.2" />
+            <path d="M186,182 L222,203" stroke="var(--secondary)" stroke-width="10" stroke-linecap="round" />
+            <path d="M186,182 L222,203" stroke="var(--bg)" stroke-width="5.5" stroke-linecap="round" />
+            <line x1="92" y1="46" x2="92" y2="176" stroke="var(--secondary)" stroke-width="1.6" stroke-dasharray="4 3" />
+            <text x="26" y="116" fill="var(--ink)" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600">45 mm</text>
+            <line x1="250" y1="234" x2="342" y2="182" stroke="var(--secondary)" stroke-width="1.6" stroke-dasharray="4 3" />
+            <text x="288" y="232" fill="var(--ink)" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600">40 mm</text>
+            <rect x="218" y="26" width="178" height="60" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.2" />
+            <text x="230" y="50" fill="var(--secondary)" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600">PLA WALL 4.38 mm</text>
+            <text x="230" y="72" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace" font-size="12">bend radius R3.29 mm</text>
+          </svg>
+        </figure>
+      </div>
+    </section>
+
+    <section id="preview" class="section" aria-labelledby="preview-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Interactive Preview</span>
+          <h2 id="preview-title">See how plain-text YAML drives CAD and preflight</h2>
+          <p class="section-lead">Inspect real inputs, generated schematics, and pass/fail CLI output.</p>
+        </div>
+
+        <div class="workbench">
+          <div class="tablist" role="tablist" aria-label="Workflow previews">
+            <button class="tab-btn" type="button" role="tab" aria-selected="true" data-wb-tab="bracket">Bracket &middot; PLA 1.75&times;</button>
+            <button class="tab-btn" type="button" role="tab" aria-selected="false" data-wb-tab="panel">Panel &middot; Bed Tiling</button>
+            <button class="tab-btn" type="button" role="tab" aria-selected="false" data-wb-tab="preflight">Preflight &middot; 6-Axis Gate</button>
+          </div>
+          <div id="wb-body" class="workbench-body" role="tabpanel" aria-label="Selected preview">
+            <div class="wb-diagram">
+              <svg data-wb-svg="bracket" viewBox="0 0 400 210" role="img" aria-label="Cross-section of an L-bracket scaling a 2.5 mm steel wall to 4.38 mm PLA with a 3.29 mm bend radius">
+                <rect x="8" y="8" width="384" height="194" rx="8" fill="var(--bg-subtle)" stroke="var(--border)" />
+                <path d="M56,34 L86,34 L86,130 Q86,144 100,144 L256,144 L256,174 L56,174 Z" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="2.5" />
+                <path d="M56,42 L72,42 L72,158 L256,158" fill="none" stroke="var(--ink-muted)" stroke-width="1.6" stroke-dasharray="5 4" />
+                <circle cx="71" cy="88" r="6.5" fill="var(--bg-elevated)" stroke="var(--secondary)" stroke-width="2.2" />
+                <text x="108" y="68" fill="var(--ink)" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600">Metal 2.5 mm &rarr; PLA 4.38 mm</text>
+                <text x="108" y="94" fill="var(--secondary)" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600">Bend radius R3.29 mm</text>
+                <text x="108" y="120" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace" font-size="12">6 mm countersunk hole + 18 mm slot</text>
+              </svg>
+
+              <svg data-wb-svg="panel" hidden viewBox="0 0 400 210" role="img" aria-label="285.75 mm cutout panel split cleanly into two 142.9 mm printable bed segments">
+                <defs>
+                  <pattern id="diag-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                    <line x1="0" y1="0" x2="0" y2="8" stroke="var(--secondary)" stroke-width="1.2" opacity="0.28" />
+                  </pattern>
+                </defs>
+                <rect x="8" y="8" width="384" height="194" rx="8" fill="var(--bg-subtle)" stroke="var(--border)" />
+                <rect x="34" y="30" width="158" height="128" rx="4" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="2.2" />
+                <rect x="208" y="30" width="158" height="128" rx="4" fill="url(#diag-hatch)" stroke="var(--secondary)" stroke-width="2.2" />
+                <rect x="78" y="66" width="244" height="66" rx="4" fill="var(--bg-elevated)" stroke="var(--ink-muted)" stroke-width="1.8" />
+                <circle cx="84" cy="48" r="9" fill="var(--bg-elevated)" stroke="var(--secondary)" stroke-width="2" />
+                <line x1="200" y1="20" x2="200" y2="168" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 4" />
+                <text x="42" y="186" fill="var(--ink)" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600">seg1: 142.9 mm</text>
+                <text x="212" y="186" fill="var(--ink)" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600">seg2: 142.9 mm (&le;250)</text>
+              </svg>
+
+              <svg data-wb-svg="preflight" hidden viewBox="0 0 400 210" role="img" aria-label="6-axis retention test diagram showing 4 blocked load axes, +x install axis, and PEI plate keep-out clearance">
+                <rect x="8" y="8" width="384" height="194" rx="8" fill="var(--bg-subtle)" stroke="var(--border)" />
+                <rect x="36" y="48" width="124" height="106" rx="6" fill="var(--bg-elevated)" stroke="var(--secondary)" stroke-width="2.2" />
+                <text x="52" y="94" fill="var(--ink)" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600">Rail Clip</text>
+                <text x="48" y="118" fill="var(--secondary)" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600">4/4 loads held</text>
+                <line x1="160" y1="101" x2="216" y2="101" stroke="var(--accent)" stroke-width="2.5" />
+                <polygon points="218,101 206,94 206,108" fill="var(--accent)" />
+                <text x="164" y="86" fill="var(--accent)" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600">+x free</text>
+                <rect x="234" y="42" width="136" height="126" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.6" />
+                <rect x="240" y="138" width="28" height="24" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.5" />
+                <rect x="278" y="64" width="74" height="62" rx="4" fill="var(--secondary-tint)" stroke="var(--secondary)" stroke-width="2" />
+                <text x="242" y="34" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600">PEI 256&times;256 mm</text>
+              </svg>
+
+              <p id="wb-caption" class="wb-caption">
+                measurement-intake multiplies a metal wall by 1.75&times; for PLA (2.5 mm &rarr; 4.38 mm) and keeps the bend radius at 0.75&times; the wall or more.
+              </p>
+            </div>
+
+            <div class="wb-code-col">
+              <div>
+                <span id="wb-in-label" class="code-label">measurements.yaml (example shelf bracket)</span>
+                <pre><code id="wb-in">face_a_length: 45
+face_b_length: 40
+width: 22
+material_thickness: 2.5
+material_source: metal
+print_material: PLA
+hole_diameter: 6
+countersink_diameter: 12
+countersink_depth: 3
+hole_offset: 12
+slot_length: 18
+slot_width: 7
+slot_offset: 20</code></pre>
+              </div>
+              <div>
+                <span id="wb-out-label" class="code-label">Output (real CLI run, trimmed)</span>
+                <pre><code id="wb-out">$ node measurement-intake/src/index.js measurements.yaml
+Derived params:
+  face_a_length = 45
+  thickness = 4.38
+  bend_radius = 3.29
+  hole_diameter = 6
+  slot_length = 18
+  ...
+Notes:
+  - thickness bumped 2.5mm -&gt; 4.38mm (metal-&gt;PLA, 1.75x ...)</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="capabilities" class="section" aria-labelledby="cap-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Capabilities</span>
+          <h2 id="cap-title">Match the modeling lane to the part</h2>
+          <p class="section-lead">Calipers and OpenSCAD for toleranced hardware; photogrammetry for curved parts; automated gates before printing.</p>
+        </div>
+
+        <ul class="card-list lanes-grid">
+          <li class="lane-card">
+            <span class="lane-tag">LANE 01 &middot; FUNCTIONAL</span>
+            <h3>Caliper &rarr; Parametric CAD</h3>
+            <p>Brackets, clips, and cutout panels in plain-text YAML and reusable OpenSCAD modules with exact fastener clearances.</p>
+          </li>
+          <li class="lane-card teal">
+            <span class="lane-tag">LANE 02 &middot; REVERSE-ENGINEER</span>
+            <h3>Replace Real Parts</h3>
+            <p>Calipers for flat/drilled parts; 30&ndash;60 photos and photogrammetry when surfaces are too curved to measure directly.</p>
+            <a class="card-link" href="https://github.com/mdostal/model-forge/blob/main/docs/photo-to-3d.md">Read photo-to-3d guide &rarr;</a>
+          </li>
+          <li class="lane-card">
+            <span class="lane-tag">LANE 03 &middot; ORGANIC &amp; AERIAL</span>
+            <h3>Mesh Repair &amp; Massing</h3>
+            <p>Combine photogrammetry or AI-3D meshes with Blender 3D-Print-Toolbox cleanup and floorplan alignment.</p>
+            <a class="card-link" href="https://github.com/mdostal/model-forge/blob/main/docs/drone-to-model.md">Read drone-to-model guide &rarr;</a>
+          </li>
+        </ul>
+
+        <ul class="card-list tools-grid">
+          <li class="tool-card">
+            <span class="tool-meta">Node CLI</span>
+            <h3>measurement-intake</h3>
+            <p>Validates caliper YAML, applies 1.75&times; PLA thickening for metal parts (skipped for PETG), and enforces safe bend radii.</p>
+            <div class="tool-io">measurements.yaml &rarr; params / STL</div>
+          </li>
+          <li class="tool-card">
+            <span class="tool-meta">Node + OpenSCAD</span>
+            <h3>bracket-gen</h3>
+            <p>Parametric L-bracket and angle-plate renderer with countersunk holes, slotted mounts, and deterministic CLI flags.</p>
+            <div class="tool-io">params JSON &rarr; watertight .stl</div>
+          </li>
+          <li class="tool-card">
+            <span class="tool-meta">OpenSCAD Lib + CLI</span>
+            <h3>panel-gen &amp; lib/model-forge</h3>
+            <p>Installable <code>panel.scad</code> library plus CLI converting inches/mm and tiling oversized panels to fit 250 mm beds.</p>
+            <div class="tool-io">part.yaml &rarr; seg1..N.stl</div>
+          </li>
+          <li class="tool-card">
+            <span class="tool-meta">Python &middot; trimesh + manifold3d</span>
+            <h3>print-check</h3>
+            <p>Tests 6-axis load retention, flat-floor seating, watertightness, overhangs &gt; 45&deg;, bridges, and unsupported ledges &gt; 1.2 mm.</p>
+            <div class="tool-io">checks.yaml &rarr; PASS / FAIL</div>
+          </li>
+          <li class="tool-card">
+            <span class="tool-meta">Python &middot; G-code audit</span>
+            <h3>slice-check</h3>
+            <p>Audits <code>.gcode.3mf</code> plates for PEI bed temp (45&ndash;65&deg;C), bounds, X1C keep-out zone, object count, and stale STLs.</p>
+            <div class="tool-io">plate.gcode.3mf &rarr; plate audit</div>
+          </li>
+          <li class="tool-card">
+            <span class="tool-meta">Python &middot; Gate + Packager</span>
+            <h3>preflight &amp; makerworld-pack</h3>
+            <p>Single-command <code>PREFLIGHT PASS/FAIL</code> gate plus an OpenSCAD flattener with mesh-parity checks for MakerWorld uploads.</p>
+            <div class="tool-io">makerworld.yaml &rarr; standalone .scad</div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="architecture" class="section" aria-labelledby="arch-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">How It Works</span>
+          <h2 id="arch-title">Four deterministic stages from bench to bed</h2>
+          <p class="section-lead">Every artifact is versioned in Git and verifiable in local shells or CI before opening Bambu Studio.</p>
+        </div>
+        <div class="arch-card">
+          <svg class="arch-svg" viewBox="0 0 960 156" role="img" aria-labelledby="arch-svg-title arch-svg-desc">
+            <title id="arch-svg-title">model-forge four-stage pipeline architecture</title>
+            <desc id="arch-svg-desc">Stage 1 Measure captures calipers into YAML; Stage 2 Generate drives lib/model-forge and OpenSCAD CLI to emit STLs; Stage 3 Verify runs preflight.py across print-check and slice-check in CLI or CI; Stage 4 Publish packages self-contained SCAD and STL uploads via makerworld-pack.</desc>
+            <!-- Stage 1 -->
+            <rect x="8" y="14" width="206" height="128" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="1.5" />
+            <circle cx="34" cy="40" r="14" fill="var(--accent)" />
+            <text x="34" y="45" text-anchor="middle" fill="var(--accent-ink)" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">1</text>
+            <text x="58" y="45" fill="var(--ink)" font-family="Space Grotesk, sans-serif" font-size="16" font-weight="700">Measure</text>
+            <text x="22" y="76" fill="var(--ink-muted)" font-family="IBM Plex Sans, sans-serif" font-size="13">Calipers &amp; photos into</text>
+            <text x="22" y="96" fill="var(--ink-muted)" font-family="IBM Plex Sans, sans-serif" font-size="13">Git-tracked YAML specs</text>
+            <text x="22" y="124" fill="var(--secondary)" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600">measurements.yaml</text>
+
+            <!-- Arrow 1->2 -->
+            <line x1="214" y1="78" x2="246" y2="78" stroke="var(--accent)" stroke-width="2.5" />
+            <polygon points="252,78 242,72 242,84" fill="var(--accent)" />
+
+            <!-- Stage 2 -->
+            <rect x="254" y="14" width="206" height="128" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="1.5" />
+            <circle cx="280" cy="40" r="14" fill="var(--accent)" />
+            <text x="280" y="45" text-anchor="middle" fill="var(--accent-ink)" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">2</text>
+            <text x="304" y="45" fill="var(--ink)" font-family="Space Grotesk, sans-serif" font-size="16" font-weight="700">Generate</text>
+            <text x="268" y="76" fill="var(--ink-muted)" font-family="IBM Plex Sans, sans-serif" font-size="13">Derive PLA bump &amp; tile</text>
+            <text x="268" y="96" fill="var(--ink-muted)" font-family="IBM Plex Sans, sans-serif" font-size="13">segments via OpenSCAD</text>
+            <text x="268" y="124" fill="var(--secondary)" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600">lib/model-forge + CLI</text>
+
+            <!-- Arrow 2->3 -->
+            <line x1="460" y1="78" x2="492" y2="78" stroke="var(--accent)" stroke-width="2.5" />
+            <polygon points="498,78 488,72 488,84" fill="var(--accent)" />
+
+            <!-- Stage 3 -->
+            <rect x="500" y="14" width="206" height="128" rx="10" fill="var(--bg-subtle)" stroke="var(--secondary)" stroke-width="2" />
+            <circle cx="526" cy="40" r="14" fill="var(--secondary)" />
+            <text x="526" y="45" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">3</text>
+            <text x="550" y="45" fill="var(--ink)" font-family="Space Grotesk, sans-serif" font-size="16" font-weight="700">Verify (CI)</text>
+            <text x="514" y="76" fill="var(--ink-muted)" font-family="IBM Plex Sans, sans-serif" font-size="13">6-axis retention, ledges,</text>
+            <text x="514" y="96" fill="var(--ink-muted)" font-family="IBM Plex Sans, sans-serif" font-size="13">PEI temp &amp; stale STLs</text>
+            <text x="514" y="124" fill="var(--secondary)" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600">preflight.py PASS/FAIL</text>
+
+            <!-- Arrow 3->4 -->
+            <line x1="706" y1="78" x2="738" y2="78" stroke="var(--secondary)" stroke-width="2.5" />
+            <polygon points="744,78 734,72 734,84" fill="var(--secondary)" />
+
+            <!-- Stage 4 -->
+            <rect x="746" y="14" width="206" height="128" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="1.5" />
+            <circle cx="772" cy="40" r="14" fill="var(--accent)" />
+            <text x="772" y="45" text-anchor="middle" fill="var(--accent-ink)" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">4</text>
+            <text x="796" y="45" fill="var(--ink)" font-family="Space Grotesk, sans-serif" font-size="16" font-weight="700">Print &amp; Pack</text>
+            <text x="760" y="76" fill="var(--ink-muted)" font-family="IBM Plex Sans, sans-serif" font-size="13">Hand plate to Studio or</text>
+            <text x="760" y="96" fill="var(--ink-muted)" font-family="IBM Plex Sans, sans-serif" font-size="13">flatten self-contained SCAD</text>
+            <text x="760" y="124" fill="var(--secondary)" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600">makerworld-pack</text>
+          </svg>
+          <ol class="arch-steps">
+            <li><span class="arch-num">1</span><div><h3>Measure</h3><p>Calipers &amp; photos into Git-tracked YAML specs.</p><code>measurements.yaml</code></div></li>
+            <li><span class="arch-num">2</span><div><h3>Generate</h3><p>Derive the PLA bump and tile segments via OpenSCAD.</p><code>lib/model-forge + CLI</code></div></li>
+            <li class="is-verify"><span class="arch-num">3</span><div><h3>Verify (CI)</h3><p>6-axis retention, ledges, PEI temp and stale STLs.</p><code>preflight.py PASS/FAIL</code></div></li>
+            <li><span class="arch-num">4</span><div><h3>Print &amp; Pack</h3><p>Hand the plate to Studio or flatten self-contained SCAD.</p><code>makerworld-pack</code></div></li>
+          </ol>
+          <p class="arch-caption">
+            Exit codes are standard (<code>0</code> pass, <code>1</code> fail), so <code>npm test</code> and <code>preflight.py</code> drop cleanly into GitHub Actions or local pre-print hooks.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects" class="section" aria-labelledby="proj-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Shipped Models</span>
+          <h2 id="proj-title">Four released models and a worked example</h2>
+          <p class="section-lead">The four released models are OpenSCAD designs under CC BY-NC-SA 4.0. The fifth card is a worked CLI example.</p>
+        </div>
+        <ul class="card-list project-grid">
+          <li class="project-card">
+            <div class="project-head">
+              <svg class="project-thumb" viewBox="0 0 36 36" aria-hidden="true">
+                <path d="M8,6 H24 V16 H14 V24 H24 V30 H8 Z" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" />
+                <polygon points="24,13 30,18 24,23" fill="var(--secondary)" />
+              </svg>
+              <div class="project-title-wrap">
+                <h3>Bunk &amp; Loft Rail System</h3>
+                <span class="spec-pill">8 SCAD files &middot; Shared dovetail</span>
+              </div>
+            </div>
+            <p>Three-mount rail clip with J-hook catch plus cup holder, tissue tray, stepped book holder, storage tray, and cubby.</p>
+            <a class="card-link" href="https://github.com/mdostal/model-forge/tree/main/projects/bunk-accessories">Browse bunk-accessories &rarr;</a>
+          </li>
+          <li class="project-card">
+            <div class="project-head">
+              <svg class="project-thumb" viewBox="0 0 36 36" aria-hidden="true">
+                <rect x="4" y="8" width="28" height="22" rx="2" fill="var(--secondary-tint)" stroke="var(--secondary)" stroke-width="2" />
+                <line x1="4" y1="16" x2="32" y2="16" stroke="var(--secondary)" stroke-width="1.8" />
+                <line x1="14" y1="8" x2="14" y2="30" stroke="var(--accent)" stroke-width="1.8" />
+                <line x1="23" y1="8" x2="23" y2="30" stroke="var(--accent)" stroke-width="1.8" />
+              </svg>
+              <div class="project-title-wrap">
+                <h3>School Supply Caddy</h3>
+                <span class="spec-pill">250&times;176&times;70 mm &middot; No supports</span>
+              </div>
+            </div>
+            <p>One-piece three-tier stepped caddy with lift-out end lips, custom engraved name, and built-in <code>fit_check</code>.</p>
+            <a class="card-link" href="https://github.com/mdostal/model-forge/tree/main/projects/school-caddy">Browse school-caddy &rarr;</a>
+          </li>
+          <li class="project-card">
+            <div class="project-head">
+              <svg class="project-thumb" viewBox="0 0 36 36" aria-hidden="true">
+                <rect x="5" y="10" width="26" height="19" rx="3" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="2" />
+                <line x1="5" y1="16" x2="31" y2="16" stroke="var(--accent)" stroke-width="1.8" />
+                <rect x="15" y="14" width="6" height="5" rx="1" fill="var(--secondary)" />
+              </svg>
+              <div class="project-title-wrap">
+                <h3>School Art Box</h3>
+                <span class="spec-pill">236&times;238&times;70 mm &middot; Click latch</span>
+              </div>
+            </div>
+            <p>Lay-flat hinged supply box with 1.75 mm filament hinge pins and an 8-section lift-out tray with embossed icons.</p>
+            <a class="card-link" href="https://github.com/mdostal/model-forge/tree/main/projects/school-art-box">Browse school-art-box &rarr;</a>
+          </li>
+          <li class="project-card">
+            <div class="project-head">
+              <svg class="project-thumb" viewBox="0 0 36 36" aria-hidden="true">
+                <path d="M5,16 Q18,5 31,16 V29 H5 Z" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" />
+                <line x1="5" y1="18" x2="31" y2="18" stroke="var(--ink)" stroke-width="2" />
+                <rect x="15" y="16" width="6" height="6" rx="1" fill="var(--secondary)" />
+              </svg>
+              <div class="project-title-wrap">
+                <h3>Treasure Chest</h3>
+                <span class="spec-pill">No-AMS Multi-Color</span>
+              </div>
+            </div>
+            <p>Lidded chest sized around the supply caddy so its end lips double as handles; separate straps glue into channels.</p>
+            <a class="card-link" href="https://github.com/mdostal/model-forge/tree/main/projects/treasure-chest">Browse treasure-chest &rarr;</a>
+          </li>
+          <li class="project-card is-example">
+            <div class="project-head">
+              <svg class="project-thumb" viewBox="0 0 36 36" aria-hidden="true">
+                <path d="M8,6 H15 V22 H30 V29 H8 Z" fill="var(--secondary-tint)" stroke="var(--secondary)" stroke-width="2" stroke-linejoin="round" />
+                <circle cx="11.5" cy="12" r="2" fill="var(--accent)" />
+                <circle cx="24" cy="25.5" r="2" fill="var(--accent)" />
+              </svg>
+              <div class="project-title-wrap">
+                <h3>Brackets &amp; Playset Panels</h3>
+                <span class="spec-pill">CLI example &middot; no separate license file</span>
+              </div>
+            </div>
+            <p>Real replacement hardware workflows demonstrating <code>measurement-intake</code>, <code>bracket-gen</code>, and bed-tiled <code>panel-gen</code>.</p>
+            <a class="card-link" href="https://github.com/mdostal/model-forge/tree/main/projects/furniture-brackets">Browse furniture-brackets &rarr;</a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="quickstart" class="section" aria-labelledby="qs-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">60-Second Quickstart</span>
+          <h2 id="qs-title">Install and verify your environment locally</h2>
+          <p class="section-lead">Runs locally with standard Node, Python, and OpenSCAD binaries.</p>
+        </div>
+
+        <div class="prereq-bar" aria-label="Prerequisites">
+          <span class="prereq-chip">Node &ge; 20</span>
+          <span class="prereq-chip">OpenSCAD (CLI on PATH)</span>
+          <span class="prereq-chip">Python 3.10+ (trimesh, manifold3d, rtree, scipy, networkx, pyyaml)</span>
+        </div>
+
+        <div class="qs-panel">
+          <div class="qs-toolbar">
+            <div class="qs-tabs" role="tablist" aria-label="Quickstart modes">
+              <button class="tab-btn" type="button" role="tab" aria-selected="true" data-qs-tab="install">Install &amp; Test</button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-qs-tab="library">OpenSCAD Lib</button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-qs-tab="preflight">Preflight Gate</button>
+            </div>
+            <button id="copy-install-btn" class="copy-btn" type="button">
+              <svg id="copy-btn-check" class="mk-check" viewBox="0 0 24 24" hidden aria-hidden="true">
+                <circle cx="12" cy="12" r="10.5" />
+                <path d="M7 12.5l3.2 3.2L17 9" pathLength="24" />
+              </svg>
+              <span id="copy-btn-label">Copy commands</span>
+            </button>
+            <span id="copy-status" class="sr-only" aria-live="polite"></span>
+          </div>
+          <div class="qs-content" id="qs-panel" role="tabpanel" aria-label="Selected quickstart">
+            <div>
+              <span class="code-label">Commands</span>
+              <pre><code id="qs-cmd">git clone https://github.com/mdostal/model-forge.git
+cd model-forge/pipeline
+npm ci &amp;&amp; npm test
+node measurement-intake/src/index.js \
+  ../projects/furniture-brackets/measurements.yaml</code></pre>
+            </div>
+            <div>
+              <span class="code-label">Expected output (Node tests; 16 Python tests run with pytest)</span>
+              <pre><code id="qs-out">tests 28
+pass 28
+fail 0
+
+Derived params:
+  face_a_length = 21.7
+  thickness = 1.75
+  bend_radius = 1.31
+  ...
+(dry run — pass --output &lt;file.stl&gt; to render)</code></pre>
+            </div>
+          </div>
+          <div class="qs-footer-row">
+            <span>OpenSCAD not found? Put <code>openscad</code> on <code>PATH</code> or set <code>OPENSCAD=/path/to/openscad</code>.</span>
+            <a href="https://github.com/mdostal/model-forge/blob/main/pipeline/README.md">Install &amp; troubleshooting docs &rarr;</a>
+          </div>
+        </div>
+
+        <div class="trust-bar">
+          <strong>Local-first &amp; transparent:</strong> No cloud account, no telemetry, and no elevated privileges.
+          <code>scripts/install-openscad-lib.sh</code> creates one symlink in <code>~/Documents/OpenSCAD/libraries/model-forge</code>.
+          Framework &amp; pipeline code: <strong>MIT</strong>. Each model under <code>projects/</code> is licensed by its own <code>LICENSE.md</code> (the four released models: <strong>CC BY-NC-SA 4.0</strong>).
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="brand-link" style="font-size:15px;">
+        <img src="assets/logo.svg" alt="" width="22" height="22" />
+        <span>model-forge &middot; MIT framework code</span>
+      </div>
+      <span class="kbd-hint">Keys: <code>q</code> Quickstart &middot; <code>t</code> Theme</span>
+      <div class="footer-links">
+        <a href="https://github.com/mdostal/model-forge">GitHub Repository</a>
+        <a href="https://tools.mdostal.com">tools.mdostal.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
