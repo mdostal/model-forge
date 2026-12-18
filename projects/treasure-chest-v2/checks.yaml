@@ -1,0 +1,8 @@
+# print-check for treasure chest v2: python3 <model-forge>/pipeline/print-check/print_check.py projects/treasure-chest-v2/checks.yaml
+# Fit, hinge and open-flat are checked by the model itself: fit_check and the hinge sweep
+# must export empty, and an assert fails the render if the opened lid doesn't land on the table.
+printability:
+  - {name: chest v2 base, part: {scad: treasure-chest-v2.scad, part: print_base}}
+  - {name: chest v2 lid, part: {scad: treasure-chest-v2.scad, part: print_lid}}
+  - {name: chest v2 base multicolor brown, part: {scad: treasure-chest-v2.scad, part: mc_print_base, define: {color_mode: multicolor, mc_filament: 1}}}
+  - {name: chest v2 lid multicolor brown, part: {scad: treasure-chest-v2.scad, part: mc_print_lid, define: {color_mode: multicolor, mc_filament: 1, name: Your Name}}}
