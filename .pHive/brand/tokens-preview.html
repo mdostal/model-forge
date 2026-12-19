@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>model-forge — W3C Design Tokens Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    body{margin:0;background:#FAF8F5;color:#1E242B;font-family:'IBM Plex Sans',sans-serif;line-height:1.5}
+    main{max-width:1040px;margin:0 auto;padding:40px 24px 72px}
+    h1,h2{font-family:'Space Grotesk',sans-serif}
+    h2{margin:40px 0 16px;border-bottom:1px solid #DDD6CC;padding-bottom:6px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+    .tok-card{background:#FFF;border:1px solid #DDD6CC;border-radius:8px;overflow:hidden}
+    .sw{height:76px;border-bottom:1px solid #E5E0D8}
+    .meta{padding:10px;display:flex;flex-direction:column;gap:2px;font-size:13px}
+    code{font-family:'JetBrains Mono',monospace;font-size:12px;color:#4B5563}
+    .row{display:flex;align-items:baseline;gap:16px;padding:8px 0;border-bottom:1px solid #ECE7DF}
+    .row .k{width:160px;flex-shrink:0}
+    .sp-wrap{display:flex;flex-wrap:wrap;align-items:flex-end;gap:18px;background:#FFF;padding:20px;border:1px solid #DDD6CC;border-radius:8px}
+    .sp{text-align:center}
+    .bar{background:#B83B0B;margin:0 auto 6px;border-radius:2px}
+    .rad-wrap{display:flex;flex-wrap:wrap;gap:16px}
+    .rad{width:120px;height:78px;background:#FFF;border:2px solid #0F766E;display:grid;place-items:center;text-align:center}
+    details{margin-top:36px;background:#111317;color:#F3F1ED;padding:16px 20px;border-radius:10px}
+    summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600}
+    pre{overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.5;margin:14px 0 0;color:#E5E7EB}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>model-forge — W3C Design Tokens</h1>
+    <p>Live visual reference of <code>.pHive/brand/tokens.json</code>, wired directly into <code>docs/tokens.css</code>.</p>
+    <h2>Color Tokens</h2>
+    <div class="grid"><div class="tok-card"><div class="sw" style="background:#B83B0B"></div><div class="meta"><strong>color.primary</strong><code>#B83B0B</code></div></div>
+<div class="tok-card"><div class="sw" style="background:#FB923C"></div><div class="meta"><strong>color.primary-dark</strong><code>#FB923C</code></div></div>
+<div class="tok-card"><div class="sw" style="background:#0F766E"></div><div class="meta"><strong>color.secondary</strong><code>#0F766E</code></div></div>
+<div class="tok-card"><div class="sw" style="background:#2DD4BF"></div><div class="meta"><strong>color.secondary-dark</strong><code>#2DD4BF</code></div></div>
+<div class="tok-card"><div class="sw" style="background:#1E242B"></div><div class="meta"><strong>color.neutral</strong><code>#1E242B</code></div></div>
+<div class="tok-card"><div class="sw" style="background:#4B5563"></div><div class="meta"><strong>color.neutral-muted</strong><code>#4B5563</code></div></div>
+<div class="tok-card"><div class="sw" style="background:#FAF8F5"></div><div class="meta"><strong>color.surface</strong><code>#FAF8F5</code></div></div>
+<div class="tok-card"><div class="sw" style="background:#FFFFFF"></div><div class="meta"><strong>color.surface-elevated</strong><code>#FFFFFF</code></div></div>
+<div class="tok-card"><div class="sw" style="background:#111317"></div><div class="meta"><strong>color.surface-dark</strong><code>#111317</code></div></div>
+<div class="tok-card"><div class="sw" style="background:#1B1F27"></div><div class="meta"><strong>color.surface-dark-elevated</strong><code>#1B1F27</code></div></div>
+<div class="tok-card"><div class="sw" style="background:#DDD6CC"></div><div class="meta"><strong>color.border-light</strong><code>#DDD6CC</code></div></div>
+<div class="tok-card"><div class="sw" style="background:#364050"></div><div class="meta"><strong>color.border-dark</strong><code>#364050</code></div></div>
+<div class="tok-card"><div class="sw" style="background:#F3F1ED"></div><div class="meta"><strong>color.ink-dark</strong><code>#F3F1ED</code></div></div>
+<div class="tok-card"><div class="sw" style="background:#A6AFBC"></div><div class="meta"><strong>color.ink-dark-muted</strong><code>#A6AFBC</code></div></div></div>
+    <h2>Typography Scale</h2>
+    <div><div class="row"><code class="k">typography.scale-xs</code><span style="font-size:12px;font-family:'Space Grotesk',sans-serif;font-weight:600;">12px — model-forge</span></div>
+<div class="row"><code class="k">typography.scale-sm</code><span style="font-size:14px;font-family:'Space Grotesk',sans-serif;font-weight:600;">14px — model-forge</span></div>
+<div class="row"><code class="k">typography.scale-base</code><span style="font-size:16px;font-family:'Space Grotesk',sans-serif;font-weight:600;">16px — model-forge</span></div>
+<div class="row"><code class="k">typography.scale-lg</code><span style="font-size:20px;font-family:'Space Grotesk',sans-serif;font-weight:600;">20px — model-forge</span></div>
+<div class="row"><code class="k">typography.scale-xl</code><span style="font-size:24px;font-family:'Space Grotesk',sans-serif;font-weight:600;">24px — model-forge</span></div>
+<div class="row"><code class="k">typography.scale-2xl</code><span style="font-size:32px;font-family:'Space Grotesk',sans-serif;font-weight:600;">32px — model-forge</span></div>
+<div class="row"><code class="k">typography.scale-3xl</code><span style="font-size:44px;font-family:'Space Grotesk',sans-serif;font-weight:600;">44px — model-forge</span></div></div>
+    <h2>Spacing Scale</h2>
+    <div class="sp-wrap"><div class="sp"><div class="bar" style="width:4px;height:4px"></div><code>spacing.1 (4px)</code></div>
+<div class="sp"><div class="bar" style="width:8px;height:8px"></div><code>spacing.2 (8px)</code></div>
+<div class="sp"><div class="bar" style="width:12px;height:12px"></div><code>spacing.3 (12px)</code></div>
+<div class="sp"><div class="bar" style="width:16px;height:16px"></div><code>spacing.4 (16px)</code></div>
+<div class="sp"><div class="bar" style="width:24px;height:24px"></div><code>spacing.6 (24px)</code></div>
+<div class="sp"><div class="bar" style="width:32px;height:32px"></div><code>spacing.8 (32px)</code></div>
+<div class="sp"><div class="bar" style="width:48px;height:48px"></div><code>spacing.12 (48px)</code></div>
+<div class="sp"><div class="bar" style="width:64px;height:64px"></div><code>spacing.16 (64px)</code></div></div>
+    <h2>Border Radius</h2>
+    <div class="rad-wrap"><div class="rad" style="border-radius:4px"><code>radius.small<br>4px</code></div>
+<div class="rad" style="border-radius:8px"><code>radius.medium<br>8px</code></div>
+<div class="rad" style="border-radius:14px"><code>radius.large<br>14px</code></div>
+<div class="rad" style="border-radius:9999px"><code>radius.full<br>9999px</code></div></div>
+    <details>
+      <summary>Raw W3C tokens.json</summary>
+      <pre>{
+  &quot;color&quot;: {
+    &quot;primary&quot;: {
+      &quot;value&quot;: &quot;#B83B0B&quot;,
+      &quot;type&quot;: &quot;color&quot;
+    },
+    &quot;primary-dark&quot;: {
+      &quot;value&quot;: &quot;#FB923C&quot;,
+      &quot;type&quot;: &quot;color&quot;
+    },
+    &quot;secondary&quot;: {
+      &quot;value&quot;: &quot;#0F766E&quot;,
+      &quot;type&quot;: &quot;color&quot;
+    },
+    &quot;secondary-dark&quot;: {
+      &quot;value&quot;: &quot;#2DD4BF&quot;,
+      &quot;type&quot;: &quot;color&quot;
+    },
+    &quot;neutral&quot;: {
+      &quot;value&quot;: &quot;#1E242B&quot;,
+      &quot;type&quot;: &quot;color&quot;
+    },
+    &quot;neutral-muted&quot;: {
+      &quot;value&quot;: &quot;#4B5563&quot;,
+      &quot;type&quot;: &quot;color&quot;
+    },
+    &quot;surface&quot;: {
+      &quot;value&quot;: &quot;#FAF8F5&quot;,
+      &quot;type&quot;: &quot;color&quot;
+    },
+    &quot;surface-elevated&quot;: {
+      &quot;value&quot;: &quot;#FFFFFF&quot;,
+      &quot;type&quot;: &quot;color&quot;
+    },
+    &quot;surface-dark&quot;: {
+      &quot;value&quot;: &quot;#111317&quot;,
+      &quot;type&quot;: &quot;color&quot;
+    },
+    &quot;surface-dark-elevated&quot;: {
+      &quot;value&quot;: &quot;#1B1F27&quot;,
+      &quot;type&quot;: &quot;color&quot;
+    },
+    &quot;border-light&quot;: {
+      &quot;value&quot;: &quot;#DDD6CC&quot;,
+      &quot;type&quot;: &quot;color&quot;
+    },
+    &quot;border-dark&quot;: {
+      &quot;value&quot;: &quot;#364050&quot;,
+      &quot;type&quot;: &quot;color&quot;
+    },
+    &quot;ink-dark&quot;: {
+      &quot;value&quot;: &quot;#F3F1ED&quot;,
+      &quot;type&quot;: &quot;color&quot;
+    },
+    &quot;ink-dark-muted&quot;: {
+      &quot;value&quot;: &quot;#A6AFBC&quot;,
+      &quot;type&quot;: &quot;color&quot;
+    }
+  },
+  &quot;typography&quot;: {
+    &quot;font-heading&quot;: {
+      &quot;value&quot;: &quot;Space Grotesk&quot;,
+      &quot;type&quot;: &quot;fontFamily&quot;
+    },
+    &quot;font-body&quot;: {
+      &quot;value&quot;: &quot;IBM Plex Sans&quot;,
+      &quot;type&quot;: &quot;fontFamily&quot;
+    },
+    &quot;font-mono&quot;: {
+      &quot;value&quot;: &quot;JetBrains Mono&quot;,
+      &quot;type&quot;: &quot;fontFamily&quot;
+    },
+    &quot;scale-xs&quot;: {
+      &quot;value&quot;: &quot;12px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    },
+    &quot;scale-sm&quot;: {
+      &quot;value&quot;: &quot;14px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    },
+    &quot;scale-base&quot;: {
+      &quot;value&quot;: &quot;16px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    },
+    &quot;scale-lg&quot;: {
+      &quot;value&quot;: &quot;20px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    },
+    &quot;scale-xl&quot;: {
+      &quot;value&quot;: &quot;24px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    },
+    &quot;scale-2xl&quot;: {
+      &quot;value&quot;: &quot;32px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    },
+    &quot;scale-3xl&quot;: {
+      &quot;value&quot;: &quot;44px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    }
+  },
+  &quot;spacing&quot;: {
+    &quot;1&quot;: {
+      &quot;value&quot;: &quot;4px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    },
+    &quot;2&quot;: {
+      &quot;value&quot;: &quot;8px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    },
+    &quot;3&quot;: {
+      &quot;value&quot;: &quot;12px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    },
+    &quot;4&quot;: {
+      &quot;value&quot;: &quot;16px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    },
+    &quot;6&quot;: {
+      &quot;value&quot;: &quot;24px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    },
+    &quot;8&quot;: {
+      &quot;value&quot;: &quot;32px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    },
+    &quot;12&quot;: {
+      &quot;value&quot;: &quot;48px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    },
+    &quot;16&quot;: {
+      &quot;value&quot;: &quot;64px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    }
+  },
+  &quot;border-radius&quot;: {
+    &quot;small&quot;: {
+      &quot;value&quot;: &quot;4px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    },
+    &quot;medium&quot;: {
+      &quot;value&quot;: &quot;8px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    },
+    &quot;large&quot;: {
+      &quot;value&quot;: &quot;14px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    },
+    &quot;full&quot;: {
+      &quot;value&quot;: &quot;9999px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    }
+  }
+}</pre>
+    </details>
+  </main>
+</body>
+</html>
