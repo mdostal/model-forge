@@ -1,76 +1,12 @@
 (function () {
   'use strict';
 
-  var root = document.documentElement;
-  var themeBtn = document.getElementById('theme-toggle');
-
   function prefersReducedMotion() {
-    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
+      document.documentElement.dataset.motion === 'reduce';
   }
 
-  function currentTheme() {
-    var attr = root.getAttribute('data-theme');
-    if (attr === 'dark' || attr === 'light') return attr;
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  }
-
-  function syncThemeLabel() {
-    if (!themeBtn) return;
-    var t = currentTheme();
-    var nextLabel = t === 'dark' ? 'Light mode' : 'Dark mode';
-    themeBtn.textContent = nextLabel;
-    themeBtn.setAttribute('aria-label', 'Switch to ' + nextLabel.toLowerCase());
-    themeBtn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false');
-  }
-
-  syncThemeLabel();
-
-  /* motion-kit themeWipe: circular ink reveal from toggle origin; instant under reduced motion */
-  function applyThemeWithWipe(next, event) {
-    var apply = function () {
-      root.setAttribute('data-theme', next);
-      syncThemeLabel();
-    };
-    if (prefersReducedMotion() || typeof document.startViewTransition !== 'function') {
-      apply();
-      return;
-    }
-    var rect = themeBtn ? themeBtn.getBoundingClientRect() : { left: innerWidth - 40, top: 30, width: 0, height: 0 };
-    var x = (event && event.clientX > 0) ? event.clientX : rect.left + rect.width / 2;
-    var y = (event && event.clientY > 0) ? event.clientY : rect.top + rect.height / 2;
-    var r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    root.classList.add('mk-wiping');
-    var transition = document.startViewTransition(apply);
-    transition.ready
-      .then(function () {
-        root.animate(
-          { clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + r + 'px at ' + x + 'px ' + y + 'px)'] },
-          { duration: 460, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', pseudoElement: '::view-transition-new(root)' }
-        );
-      })
-      .catch(function () {});
-    transition.finished
-      .catch(function () {})
-      .finally(function () { root.classList.remove('mk-wiping'); });
-  }
-
-  if (themeBtn) {
-    themeBtn.addEventListener('click', function (ev) {
-      applyThemeWithWipe(currentTheme() === 'dark' ? 'light' : 'dark', ev);
-    });
-  }
-
-  /* motion-kit drawCheck: draw hero PREFLIGHT PASS checkmark cleanly on paint */
-  var heroCheck = document.getElementById('hero-pass-check');
-  if (heroCheck) {
-    if (prefersReducedMotion()) {
-      heroCheck.classList.add('is-drawn');
-    } else {
-      requestAnimationFrame(function () {
-        requestAnimationFrame(function () { heroCheck.classList.add('is-drawn'); });
-      });
-    }
-  }
+  /* The theme button, its ripple (dark-mode wipe) and the hero check live in assets/motion.js. */
 
   /* Interactive Workbench presets */
   var presets = {
@@ -333,7 +269,8 @@
       var qs = document.getElementById('quickstart');
       if (qs) qs.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
     } else if (ev.key === 't') {
-      applyThemeWithWipe(currentTheme() === 'dark' ? 'light' : 'dark');
+      var themeBtn = document.getElementById('theme-toggle');
+      if (themeBtn) themeBtn.click(); /* a script click starts the ripple from the button's centre */
     }
   });
 })();
