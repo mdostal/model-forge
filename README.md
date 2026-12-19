@@ -73,10 +73,10 @@ python3 preflight/preflight.py --checks ../projects/bunk-accessories/checks.yaml
 | [`projects/school-caddy/`](projects/school-caddy/) | One-piece 3-tier stepped supply caddy (250 &times; 176 &times; 70 mm) with custom engraved name and `fit_check` | CC BY-NC-SA 4.0 |
 | [`projects/school-art-box/`](projects/school-art-box/) | Lay-flat hinged box with click latch, 1.75 mm filament hinge pins, and 8-section lift-out insert tray | CC BY-NC-SA 4.0 |
 | [`projects/treasure-chest/`](projects/treasure-chest/) | Multi-part, no-AMS multi-color chest sized around the supply caddy whose end lips double as handles | CC BY-NC-SA 4.0 |
-| [`projects/furniture-brackets/`](projects/furniture-brackets/) &amp; [`projects/tinyland-playset-kitchen/`](projects/tinyland-playset-kitchen/) | Replacement hardware and bed-tiled panel projects driven by `measurement-intake`, `bracket-gen`, and `panel-gen` | No `LICENSE.md` yet |
+| [`projects/furniture-brackets/`](projects/furniture-brackets/) &amp; [`projects/tinyland-playset-kitchen/`](projects/tinyland-playset-kitchen/) | Replacement hardware and bed-tiled panel projects driven by `measurement-intake`, `bracket-gen`, and `panel-gen` | CC BY-NC-SA 4.0 |
 
 ## License
 
 - **Framework code only** (`lib/`, `pipeline/`, `scripts/`, docs, project site): [MIT License](LICENSE) (`Copyright (c) 2026 Mathew Dostal`).
-- **Everything under `projects/*`** is licensed by the `LICENSE.md` in its own folder, not by the root MIT license. The four released designs (bunk-accessories, school-caddy, school-art-box, treasure-chest) are CC BY-NC-SA 4.0: free for personal, family and classroom use, no selling prints or files.
-- A project folder without a `LICENSE.md` (furniture-brackets, playset-bracket, tinyland-playset-kitchen) is a work in progress and has no license grant yet.
+- **Everything under `projects/*`** is licensed by the `LICENSE.md` in its own folder, not by the root MIT license. The four released designs (bunk-accessories, school-caddy, school-art-box, treasure-chest) are CC BY-NC-SA 4.0: free for personal, family and classroom use, no selling prints or files. The work-in-progress projects (furniture-brackets, playset-bracket, tinyland-playset-kitchen) carry the same CC BY-NC-SA 4.0 `LICENSE.md`. Commercial use is by agreement.
+- A new project folder with no `LICENSE.md` has no license grant yet. Add one before publishing it.
