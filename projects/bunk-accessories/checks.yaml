@@ -71,6 +71,11 @@ retention:
     moving: {scad: book-holder.scad, part: mounted}
     loads: [-z, +y, +x, -x]
     install: +z
+  - name: wide rounded book holder on its clips (244 wide, 35/40 rows)
+    fixed: [{scad: book-holder.scad, part: clips, define: {edges: rounded, width: 244, row_d: 35, back_d: 40}}]
+    moving: {scad: book-holder.scad, part: mounted, define: {edges: rounded, width: 244, row_d: 35, back_d: 40}}
+    loads: [-z, +y, +x, -x]
+    install: +z
   - name: flat book holder on its clips
     fixed: [{scad: book-holder.scad, part: clips, define: {layout: flat}}]
     moving: {scad: book-holder.scad, part: mounted, define: {layout: flat}}
@@ -156,6 +161,7 @@ printability:
   - {name: book holder, part: {scad: book-holder.scad, part: holder}}
   - {name: book holder cut-out shapes, part: {scad: book-holder.scad, part: holder, define: {shape_style: cutout}}}
   - {name: flat book holder, part: {scad: book-holder.scad, part: holder, define: {layout: flat}}}
+  - {name: wide rounded book holder, part: {scad: book-holder.scad, part: holder, define: {edges: rounded, width: 244, row_d: 35, back_d: 40}}}
   - {name: small storage tray, part: {scad: storage-tray.scad, part: tray, define: {size: small}}}
   - {name: large storage tray, part: {scad: storage-tray.scad, part: tray, define: {size: large}}}
   - {name: small storage tray feature layout, part: {scad: storage-tray.scad, part: tray, define: {size: small, style: feature}}}

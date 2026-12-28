@@ -15,6 +15,9 @@
 // top) or star, chosen per position and sized to fit, engraved into a solid wall
 // (shape_style engraved, the default) or cut through it (cutout).
 //
+// edges = "rounded" (v3, 2026-12-27): every top edge and outside corner is rounded (no sharp edges for small hands) and the bottom's
+// outer edge is bevelled.
+//
 // Print upright as modeled, no supports: the flat, closed bottom sits on the bed,
 // the raised steps are solid (the slicer infills them), and every cut-out's top is
 // pointed at 45 degrees or narrow enough to bridge.
@@ -51,10 +54,12 @@ layer_h = 0.2;    // bands are cut at multiples of this, so an AMS swaps on clea
 stripe_part = 0;  // [0, 1, 2] 0: the whole holder; 1 or 2: that color's bands only
 
 /* [Build] */
-wall = 2;
+edges = "square";   // [square, rounded] square: v2 as printed; rounded (v3, 2026-12-27): every top edge and outside corner a half-round, bottom bevelled
+wall = edges == "rounded" ? 3 : 2;      // rounded: 3, so each wall top is a full 1.5 mm half-round
 floor_t0 = 2.4;     // stepped: floor thickness
-divider = 2;
-corner_r = 3;
+divider = edges == "rounded" ? 3 : 2;
+corner_r = 3;       // square: outside corner radius
+bevel = 1;          // bevel on the bottom outer edge: 1 mm in over 1.25 mm up
 clips = 2;
 clip_pitch = 140;   // must miss the bed's posts
 
@@ -69,6 +74,8 @@ eps = 0.01;
 
 stepped = layout == "stepped";
 cut = shape_style == "cutout";
+rounded = edges == "rounded";
+assert(edges == "square" || edges == "rounded", str("book-holder: unknown edges ", edges));
 assert(shape_style == "engraved" || shape_style == "cutout", str("book-holder: unknown shape_style ", shape_style));
 floor_t = stepped ? floor_t0 : flat_floor_t;
 st = stepped ? step : 0;
@@ -129,7 +136,67 @@ module shape2d(n, s) {
   else if (n == "circle") circle2d(s * 0.9);
 }
 
-module body() {
+// ---- rounded walls: every wall is the hull of two upright capsules (a cylinder topped by a sphere, as thick as the
+// wall), so its top and its ends are a full half-round, and walls that meet blend into each other. The bottom's outer
+// edge gets a bevel instead of a round, so it prints without an overhang.
+module cap(p, h, t) translate([p[0], p[1], bot]) { cylinder(d = t, h = h - t / 2); translate([0, 0, h - t / 2]) sphere(d = t); }
+module wall_seg(p0, p1, h, t) hull() { cap(p0, h, t); cap(p1, h, t); }
+module footprint(grow = 0) offset(r = wall / 2 + grow) square([ow - wall, od - wall], center = true);
+
+module walls() {
+  xl = -ow / 2 + wall / 2; xr = ow / 2 - wall / 2;
+  yf = y0 + od - wall / 2;          // front wall's center line (room side)
+  yb = y0 + wall / 2;               // back wall's center line (rail side)
+  function yd(k) = row_y1(k) + divider / 2;   // the divider in front of row k (k >= 1)
+  function y_front(k) = k == 0 ? yf : yd(k);  // the wall in front of row k
+  function y_back(k) = k == rows - 1 ? yb : yd(k + 1);
+  wall_seg([xl, yf], [xr, yf], front_top(0), wall);
+  for (k = [1 : rows - 1]) if (rows > 1) wall_seg([xl, yd(k)], [xr, yd(k)], front_top(k), divider);
+  wall_seg([xl, yb], [xr, yb], oh, wall);
+  // end walls, one stretch beside each row, as tall as the wall behind that row
+  for (x = [xl, xr], k = [0 : rows - 1]) wall_seg([x, y_back(k)], [x, y_front(k)], end_top(k), wall);
+}
+
+module body_rounded() {
+  cx = 0; cy = y0 + od / 2;
+  difference() {
+    intersection() {
+      union() {
+        walls();
+        // floor under the front row, and each raised row's solid step (the slicer infills it)
+        translate([cx, cy, bot]) linear_extrude(floor_t) footprint();
+        for (k = [1 : rows - 1]) if (rows > 1)
+          translate([-ow / 2 + wall / 2, row_y0(k) - divider / 2, bot]) cube([ow - wall, d(k) + divider, floor_z(k)]);
+      }
+      // bevel (about 51 degrees) round the bottom's outer edge
+      translate([cx, cy, bot]) {
+        hull() {   // 1 mm in over 1.25 mm up: a little steeper than 45 so no face counts as an overhang
+          linear_extrude(0.01) footprint(-bevel);
+          translate([0, 0, bevel * 1.25]) linear_extrude(0.01) footprint(0);
+        }
+        translate([0, 0, bevel * 1.25]) linear_extrude(oh + 10) footprint(1);
+      }
+    }
+    // front wall shapes, centered in the front row's wall
+    n = len(front_shapes);
+    if (n > 0) for (i = [0 : n - 1]) if (front_shapes[i] != "")
+      // as seen from the room the viewer's left is +X
+      translate([width / 2 - (i + 0.5) * width / n, y0 + od + 1, bot + floor_z(0) + front_h * shape_frac])
+        rotate([90, 0, 0]) linear_extrude(cut ? wall + 2 : engrave_d + 1) shape2d(front_shapes[i], shape_size);
+    // end wall shapes, one per listed row position, rail side to front
+    m = len(end_shapes);
+    if (m > 0) for (s = [-1, 1], j = [0 : m - 1]) if (end_shapes[j] != "") {
+      yc = y0 + wall + (j + 0.5) * id / m;
+      k = len([for (r = [0 : rows - 1]) if (row_y0(r) > yc) r]);   // the row this spot is beside
+      h = min(end_top(min(k, rows - 1)), front_top(min(k, rows - 1)));   // the end wall is solid at least this high there
+      zc = bot + min(h * shape_frac, h - shape_size / 2 - 8);
+      translate([s * (cut ? ow / 2 + 1 : ow / 2), yc, zc]) rotate([0, 0, 90]) rotate([90, 0, 0])
+        linear_extrude(cut ? wall + 2 : 2 * engrave_d, center = true) shape2d(end_shapes[j], shape_size);
+    }
+  }
+}
+
+module body_square() {
   difference() {
     union() {
       difference() {
@@ -166,6 +233,8 @@ module body() {
     }
   }
 }
+
+module body() { if (rounded) body_rounded(); else body_square(); }
 
 module holder_whole() { with_mounts(-bot, dt_clear, xs) body(); }
 
