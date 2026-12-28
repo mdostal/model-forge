@@ -1,0 +1,22 @@
+# print-check: python3 pipeline/print-check/print_check.py projects/cable-organizers/checks.yaml
+cache: output/check
+retention:
+  - name: 2-cable clamp on a 25 mm desk (hand screw)
+    fixed: [{scad: desk-cable-clamp.scad, part: desk}]
+    moving: {scad: desk-cable-clamp.scad, part: clamped}
+    install_part: {scad: desk-cable-clamp.scad, part: installing}
+    install: [{dir: -y, mm: 35}]   # slides straight onto the edge, screw backed off
+    loads: [-z, +z]
+    allow_free: [+x, -x, +y]       # along and off the edge: the screw's clamp (friction, not modeled)
+    reach: 40
+  - name: 2-cable clamp on a 15 mm desk (thinnest)
+    fixed: [{scad: desk-cable-clamp.scad, part: desk, define: {desk_t: 15}}]
+    moving: {scad: desk-cable-clamp.scad, part: clamped, define: {desk_t: 15}}
+    install_part: {scad: desk-cable-clamp.scad, part: installing, define: {desk_t: 15}}
+    install: [{dir: -y, mm: 35}]
+    loads: [-z, +z]
+    allow_free: [+x, -x, +y]
+    reach: 40
+printability:
+  - {name: 2-cable clamp, part: {scad: desk-cable-clamp.scad, part: print}}
+  - {name: its hand screw, part: {scad: desk-cable-clamp.scad, part: print_screw}}
