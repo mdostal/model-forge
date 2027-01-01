@@ -112,9 +112,9 @@ open questions), not something to silently work around.
 ## 5. The floor plan / CAD input
 
 `docs/drone-to-model.md` states "we have the old-house plan" and names
-`Prado St Austin TX.dwg` as the CAD source in drone-hub's own
+`Prado floor plan .dwg` as the CAD source in drone-hub's own
 `docs/property-voxel-pipeline-requirements.md`. A file matching that exact name is confirmed
-present at **`~/Downloads/Prado St Austin TX.dwg`** (AutoCAD 2018 / AC1032 format, ~2.4MB, per the
+present at **`~/Downloads/Prado floor plan .dwg`** (AutoCAD 2018 / AC1032 format, ~2.4MB, per the
 same requirements doc). This is a real candidate for the "floor plan" input the fusion story needs
 — but it has **not been opened or verified** in this research pass (proprietary DWG, no converter
 installed — see tooling table), and it's unconfirmed whether it's a 2D floor plan or a 3D massing
@@ -127,7 +127,7 @@ open question rather than assumed.
 1. Which capture should be the canonical scan-clean test input — v2 (already shipped, has real
    tree-canopy coverage but likely the worst foliage noise) or v1 (simpler, nadir-only, probably
    cleaner but less complete)? Or should "first try" be run through ODM first for a third option?
-2. Is `~/Downloads/Prado St Austin TX.dwg` actually the floor plan the user means, or a different/
+2. Is `~/Downloads/Prado floor plan .dwg` actually the floor plan the user means, or a different/
    stale file? Does the user want it converted now (needs installing ODA File Converter or
    equivalent) or is a fresh floor plan coming separately?
 3. Is installing Blender (for the ROADMAP-named "3D-Print-Toolbox repair" path) worth it now, or

@@ -85,7 +85,7 @@ picked over Onshape specifically *because* it's scriptable/CI-testable). Concret
 
 Consumes `scan-clean`'s cleaned exterior mesh (Prado, once produced) plus the floor plan.
 **The floor plan itself is a pending user-provided input** — research-brief §5 found a plausible
-candidate (`~/Downloads/Prado St Austin TX.dwg`) but it's unconfirmed and unconverted (no DWG
+candidate (`~/Downloads/Prado floor plan .dwg`) but it's unconfirmed and unconverted (no DWG
 tooling installed). This story is explicitly scoped so it does not block the rest of the epic: its
 steps start with confirming/obtaining the real floor plan file, and everything past that is blocked
 on that confirmation, called out as such rather than guessed around.
@@ -128,7 +128,7 @@ later "make the roof liftable" pass isn't starting from scratch.
 1. **Canonical capture** — v1 (nadir-only, simpler) vs v2 (nadir+oblique, currently shipped, more
    complete but likely noisier foliage) as the real validation input; `capture-comparison`
    recommends but the user should confirm before real generation runs.
-2. **Floor plan file** — is `~/Downloads/Prado St Austin TX.dwg` the right/current file? Convert
+2. **Floor plan file** — is `~/Downloads/Prado floor plan .dwg` the right/current file? Convert
    now (needs ODA File Converter or equivalent, not installed) or wait for a fresh one?
 3. **Blender install** — worth installing now for the ROADMAP-named "3D-Print-Toolbox repair" path,
    or ship trimesh-only v1 first and revisit only if the real torn-roof/foliage repair quality

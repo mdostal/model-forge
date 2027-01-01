@@ -13,7 +13,7 @@ description: |
   scan-clean tool (design-discussion §0/§2): scan-clean stays source-agnostic, this story is the
   Prado-specific consumer. The floor plan file itself is a pending, user-provided input this story
   is blocked on — research found a plausible candidate
-  (~/Downloads/Prado St Austin TX.dwg) but it is unconfirmed and unconverted; this story's first
+  (~/Downloads/Prado floor plan .dwg) but it is unconfirmed and unconverted; this story's first
   real step is resolving that, not assuming it.
 
 acceptance_criteria:
@@ -24,7 +24,7 @@ acceptance_criteria:
 
 steps:
   - id: confirm-input
-    description: Confirm with the user whether ~/Downloads/Prado St Austin TX.dwg is the intended floor plan, whether it needs conversion (ODA File Converter or equivalent — not installed, per research-brief §4), and whether it's 2D or 3D. Do not proceed past this step on an assumption.
+    description: Confirm with the user whether ~/Downloads/Prado floor plan .dwg is the intended floor plan, whether it needs conversion (ODA File Converter or equivalent — not installed, per research-brief §4), and whether it's 2D or 3D. Do not proceed past this step on an assumption.
     agent: researcher
   - id: research
     description: Once the input is confirmed, determine the conversion path (DWG -> DXF/OBJ) and the alignment approach (manual reference points vs a shared coordinate anchor from drone-hub's georeferencing data, e.g. odm_georeferencing/coords.txt).
@@ -89,5 +89,5 @@ references:
       extrude walls to scale (CAD or Blender) -> align to the exterior shell."
   - path: ../drone-hub/docs/property-voxel-pipeline-requirements.md
     relevant_excerpt: |
-      "DWG -> OBJ/glTF conversion -- the pro's CAD is Prado St Austin TX.dwg
+      "DWG -> OBJ/glTF conversion -- the pro's CAD is Prado floor plan .dwg
       (AutoCAD 2018 / AC1032, 2.4 MB)... Also determine 2D-vs-3D."
