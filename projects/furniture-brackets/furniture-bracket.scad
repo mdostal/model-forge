@@ -1,4 +1,9 @@
-// l-bracket.scad — parametric L-shaped angle bracket.
+// furniture-bracket.scad — the furniture corner bracket as a standalone
+// Customizer model. It started as a rewrite of
+// pipeline/bracket-gen/templates/l-bracket.scad; that template keeps its
+// original parameters (face_a_length, hole_diameter, slot_*), which
+// bracket-gen and measurement-intake pass in, so this copy lives here
+// instead of replacing it.
 //
 // Corrected 2026-09-13 from direct photo inspection (reference-photos/),
 // superseding the earlier asymmetric NOTES.md reading: this is a SYMMETRIC
@@ -15,12 +20,9 @@
 // app, View > Show Customizer, and every value gets its own labeled field/
 // slider grouped by section, with the // comment as a tooltip -- no code
 // editing needed to fit a different bracket. See
-// ../../../docs/customizing-templates.md for a walkthrough. Params are
-// ALSO overridable from the command line via `-D name=value` by
-// pipeline/bracket-gen/src/render.js for scripted/batch renders -- do not
-// hand-edit the defaults below for a real part, override them (either way)
-// so the template stays reusable for the next bracket (per ROADMAP.md
-// Milestone 1's "feed numbers, get an STL" goal).
+// ../../docs/customizing-templates.md for a walkthrough. Params are
+// ALSO overridable from the command line via `-D name=value` for
+// scripted/batch renders.
 
 /* [Face dimensions] */
 face_length     = 26;   // [10:0.5:100] mm, BOTH faces share this length (real part: equal)

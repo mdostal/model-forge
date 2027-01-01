@@ -9,7 +9,7 @@ get your own sizes out of one.
 
 1. Install [OpenSCAD](https://openscad.org/) (free) if you don't have it.
 2. Open the `.scad` file for the part you want (e.g.
-   `pipeline/bracket-gen/templates/l-bracket.scad`).
+   `projects/furniture-brackets/furniture-bracket.scad`).
 3. **Window > Customizer** (or the sidebar icon that looks like sliders) —
    a panel appears on the right with every parameter as a labeled field,
    grouped into sections (`Face dimensions`, `Corner & bend rounding`, etc.),
@@ -49,7 +49,7 @@ just "looks fine in preview."
 Every Customizer parameter is also a command-line override:
 
 ```
-openscad -o my-part.stl -D 'face_length=30' -D 'thickness=3' templates/l-bracket.scad
+openscad -o my-part.stl -D 'face_length=30' -D 'thickness=3' projects/furniture-brackets/furniture-bracket.scad
 ```
 
 This is how `pipeline/*/src/render.js` scripts generate parts in bulk —
@@ -58,7 +58,7 @@ one by hand.
 
 ## Templates set up this way
 
-`pipeline/bracket-gen/templates/l-bracket.scad`, and most of
+`projects/furniture-brackets/furniture-bracket.scad`, and most of
 `projects/tinyland-playset-kitchen/` (`oven-tray/oven-tray.scad`,
 `oven-grate/oven-grate-half.scad`, `oven-grate/oven-grate-separated.scad`,
 `baking-sheet/baking-sheet.scad`, `fridge-rack-board/fridge-rack-board.scad`)
