@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>model-forge — Brand Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #B83B0B;
+      --primary-dark: #FB923C;
+      --secondary: #0F766E;
+      --secondary-dark: #2DD4BF;
+      --neutral: #1E242B;
+      --muted: #4B5563;
+      --surface: #FAF8F5;
+      --elevated: #FFFFFF;
+      --dark: #111317;
+      --dark-elevated: #1B1F27;
+      --border: #DDD6CC;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--surface);
+      color: var(--neutral);
+      font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 48px 24px 80px; }
+    h1, h2, h3 { font-family: "Space Grotesk", sans-serif; letter-spacing: -0.02em; }
+    h1 { font-size: 44px; margin: 0 0 12px; }
+    h2 { font-size: 28px; margin: 56px 0 20px; border-bottom: 2px solid var(--border); padding-bottom: 10px; }
+    code { font-family: "JetBrains Mono", monospace; font-size: 0.9em; }
+    .brand-header {
+      background: var(--dark);
+      color: #F3F1ED;
+      padding: 40px;
+      border-radius: 14px;
+      border-left: 6px solid var(--primary-dark);
+    }
+    .brand-header p { margin: 8px 0 0; max-width: 720px; color: #D1D5DB; font-size: 18px; }
+    .tone { display: inline-block; margin-top: 16px; padding: 6px 12px; border-radius: 9999px; background: #262C36; color: var(--secondary-dark); font-family: "JetBrains Mono", monospace; font-size: 13px; }
+    .color-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px; }
+    .color-card { background: var(--elevated); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .swatch { height: 124px; width: 100%; display: flex; align-items: flex-end; justify-content: space-between; padding: 10px 12px; font-family: "JetBrains Mono", monospace; font-size: 12px; }
+    .badge { padding: 3px 7px; border-radius: 4px; font-weight: 600; }
+    .color-info { padding: 14px 16px; }
+    .color-info h3 { margin: 0 0 8px; font-size: 18px; }
+    .color-info dl { display: grid; grid-template-columns: 52px 1fr; gap: 4px 8px; margin: 0 0 10px; font-size: 13px; }
+    .color-info dt { color: var(--muted); font-weight: 600; }
+    .color-info dd { margin: 0; }
+    .usage { font-size: 13px; color: var(--muted); margin: 0; }
+    .type-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+    .type-panel { background: var(--elevated); border: 1px solid var(--border); border-radius: 10px; padding: 24px; }
+    .specimen { font-size: 56px; line-height: 1; margin: 0 0 12px; }
+    .scale-list { display: grid; gap: 10px; margin-top: 20px; background: var(--elevated); border: 1px solid var(--border); border-radius: 10px; padding: 24px; }
+    .scale-row { display: flex; align-items: baseline; gap: 16px; }
+    .scale-meta { width: 88px; font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--muted); flex-shrink: 0; }
+    .spacing-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 18px; background: var(--elevated); border: 1px solid var(--border); border-radius: 10px; padding: 24px; }
+    .space-item { text-align: center; font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--muted); }
+    .space-box { background: var(--primary); margin: 0 auto 8px; border-radius: 3px; }
+    .radius-row { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 20px; }
+    .radius-box { width: 110px; height: 74px; background: var(--elevated); border: 2px solid var(--secondary); display: grid; place-items: center; font-family: "JetBrains Mono", monospace; font-size: 12px; }
+    .mock-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .mock-card { background: var(--elevated); border: 1px solid var(--border); border-radius: 12px; padding: 22px; }
+    .mock-card.dark { background: var(--dark); color: #F3F1ED; border-color: #2D3440; }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .btn { display: inline-block; padding: 10px 16px; border-radius: 8px; font-weight: 600; font-size: 14px; text-decoration: none; }
+    .btn.prim { background: var(--primary); color: #FFFFFF; }
+    .btn.sec { background: transparent; border: 1.5px solid var(--secondary); color: var(--secondary); }
+    .btn.dark-prim { background: var(--primary-dark); color: #111317; }
+    .btn.dark-sec { background: transparent; border: 1.5px solid var(--secondary-dark); color: var(--secondary-dark); }
+    .logos { background: var(--elevated); border: 1px solid var(--border); border-radius: 10px; padding: 24px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="brand-header">
+      <h1>model-forge</h1>
+      <p>Precision-first open-source CAD and print-verification tooling that turns caliper measurements, photos, and prompts into 3D models you truly own.</p>
+      <span class="tone">Tone: Measured · Pragmatic · Workshop-tested · Honest</span>
+    </header>
+
+    <section class="colors">
+      <h2>Color Palette</h2>
+      <div class="color-grid">
+        <article class="color-card">
+          <div class="swatch" style="background:#B83B0B;color:#FFFFFF;"><span class="badge" style="background:rgba(0,0,0,0.28);">AA 5.66:1 on white</span><span>Primary</span></div>
+          <div class="color-info">
+            <h3>Forge Copper</h3>
+            <dl><dt>HEX</dt><dd><code>#B83B0B</code></dd><dt>RGB</dt><dd><code>rgb(184, 59, 11)</code></dd><dt>CMYK</dt><dd><code>cmyk(0, 68, 94, 28)</code></dd><dt>PMS</dt><dd><code>PMS 1675 C</code></dd></dl>
+            <p class="usage">Primary CTAs, active step indicators, extrusion highlights on light surfaces.</p>
+          </div>
+        </article>
+        <article class="color-card">
+          <div class="swatch" style="background:#FB923C;color:#111317;"><span class="badge" style="background:rgba(255,255,255,0.45);">AAA 8.6:1 on dark</span><span>Dark Accent</span></div>
+          <div class="color-info">
+            <h3>Molten Filament</h3>
+            <dl><dt>HEX</dt><dd><code>#FB923C</code></dd><dt>RGB</dt><dd><code>rgb(251, 146, 60)</code></dd><dt>CMYK</dt><dd><code>cmyk(0, 42, 76, 2)</code></dd><dt>PMS</dt><dd><code>PMS 1505 C</code></dd></dl>
+            <p class="usage">Primary dark-mode CTA, focus ring, and CAD highlight strokes.</p>
+          </div>
+        </article>
+        <article class="color-card">
+          <div class="swatch" style="background:#0F766E;color:#FFFFFF;"><span class="badge" style="background:rgba(0,0,0,0.25);">AA 5.47:1 on white</span><span>Secondary</span></div>
+          <div class="color-info">
+            <h3>Caliper Teal</h3>
+            <dl><dt>HEX</dt><dd><code>#0F766E</code></dd><dt>RGB</dt><dd><code>rgb(15, 118, 110)</code></dd><dt>CMYK</dt><dd><code>cmyk(87, 0, 7, 54)</code></dd><dt>PMS</dt><dd><code>PMS 7474 C</code></dd></dl>
+            <p class="usage">Preflight pass badges, blueprint callouts, verified states on light surfaces.</p>
+          </div>
+        </article>
+        <article class="color-card">
+          <div class="swatch" style="background:#1E242B;color:#FFFFFF;"><span class="badge" style="background:rgba(255,255,255,0.16);">AAA 15.4:1 on vellum</span><span>Neutral</span></div>
+          <div class="color-info">
+            <h3>Graphite Ink</h3>
+            <dl><dt>HEX</dt><dd><code>#1E242B</code></dd><dt>RGB</dt><dd><code>rgb(30, 36, 43)</code></dd><dt>CMYK</dt><dd><code>cmyk(30, 16, 0, 83)</code></dd><dt>PMS</dt><dd><code>PMS 432 C</code></dd></dl>
+            <p class="usage">Primary typography, technical borders, high-legibility headings.</p>
+          </div>
+        </article>
+        <article class="color-card">
+          <div class="swatch" style="background:#FAF8F5;color:#1E242B;border-bottom:1px solid #DDD6CC;"><span class="badge" style="background:#EFECE6;">Warm Canvas</span><span>Surface</span></div>
+          <div class="color-info">
+            <h3>Drafting Vellum</h3>
+            <dl><dt>HEX</dt><dd><code>#FAF8F5</code></dd><dt>RGB</dt><dd><code>rgb(250, 248, 245)</code></dd><dt>CMYK</dt><dd><code>cmyk(0, 1, 2, 2)</code></dd><dt>PMS</dt><dd><code>PMS Warm Gray 1 C</code></dd></dl>
+            <p class="usage">Light mode drafting-sheet background; dark counterpart is Cast Iron #111317.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="typography">
+      <h2>Typography</h2>
+      <div class="type-cols">
+        <div class="type-panel">
+          <p class="specimen" style="font-family:'Space Grotesk',sans-serif;font-weight:700;">Aa 0.20mm</p>
+          <h3>Space Grotesk (Headings &amp; Dimensions)</h3>
+          <p style="font-family:'Space Grotesk',sans-serif;font-weight:500;">Medium 500 — Measure once, print verified parts.</p>
+          <p style="font-family:'Space Grotesk',sans-serif;font-weight:600;">SemiBold 600 — Parametric OpenSCAD + preflight checks.</p>
+          <p style="font-family:'Space Grotesk',sans-serif;font-weight:700;">Bold 700 — Own every millimeter you print.</p>
+        </div>
+        <div class="type-panel">
+          <p class="specimen" style="font-family:'IBM Plex Sans',sans-serif;font-weight:400;">Aa Bb</p>
+          <h3>IBM Plex Sans (Body) &amp; JetBrains Mono (Code)</h3>
+          <p>Regular 400 — Caliper measurements feed <code>measurement-intake</code>, which applies the 1.75&times; PLA strength bump automatically.</p>
+          <p style="font-family:'JetBrains Mono',monospace;font-size:13px;background:#F3EFEA;padding:10px;border-radius:6px;">PREFLIGHT PASS &middot; retention 6/6 &middot; overhangs &lt; 45&deg; &middot; plate PEI 55&deg;C</p>
+        </div>
+      </div>
+      <div class="scale-list">
+        <div class="scale-row"><span class="scale-meta">3xl · 44px</span><span style="font-family:'Space Grotesk',sans-serif;font-size:44px;font-weight:700;line-height:1.1;">Calipers to print-ready STL</span></div>
+        <div class="scale-row"><span class="scale-meta">2xl · 32px</span><span style="font-family:'Space Grotesk',sans-serif;font-size:32px;font-weight:700;">Automated retention and slice checks</span></div>
+        <div class="scale-row"><span class="scale-meta">xl · 24px</span><span style="font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:600;">Match the lane to the part</span></div>
+        <div class="scale-row"><span class="scale-meta">lg · 20px</span><span style="font-size:20px;font-weight:500;">Plain-text SCAD and YAML pipelines</span></div>
+        <div class="scale-row"><span class="scale-meta">base · 16px</span><span style="font-size:16px;">Every model exports with repeatable checks before reaching Bambu Studio.</span></div>
+        <div class="scale-row"><span class="scale-meta">sm · 14px</span><span style="font-size:14px;color:var(--muted);">PLA 0.20 mm layers · 2 walls · 15% infill · Textured PEI</span></div>
+        <div class="scale-row"><span class="scale-meta">xs · 12px</span><span style="font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--muted);">LICENSE: MIT (framework) · CC BY-NC-SA 4.0 (models)</span></div>
+      </div>
+    </section>
+
+    <section class="logos">
+      <h2>Logo Concepts</h2>
+      <p>Logo exploration candidates are generated via image models and linked below.</p>
+      <p>Image-backed candidates were generated with <code>logo-gen.mjs</code> (Gemini Nano Banana 3 &amp; xAI Grok Imagine).</p>
+      <p><a href="logo-explorations/20261218T154923Z/contact-sheet.html">Open the 12-candidate contact sheet &rarr;</a></p>
+      <p><strong>Selected:</strong> Direction 1, Candidate 0 — redrawn by hand as a crisp geometric SVG mark at <code>docs/assets/logo.svg</code> (see <code>logo-explorations/20261218T154923Z/selected.yaml</code>).</p>
+    </section>
+
+    <section class="scales">
+      <h2>Spacing &amp; Border Radius</h2>
+      <div class="spacing-row">
+        <div class="space-item"><div class="space-box" style="width:4px;height:4px;"></div>4px</div>
+        <div class="space-item"><div class="space-box" style="width:8px;height:8px;"></div>8px</div>
+        <div class="space-item"><div class="space-box" style="width:12px;height:12px;"></div>12px</div>
+        <div class="space-item"><div class="space-box" style="width:16px;height:16px;"></div>16px</div>
+        <div class="space-item"><div class="space-box" style="width:24px;height:24px;"></div>24px</div>
+        <div class="space-item"><div class="space-box" style="width:32px;height:32px;"></div>32px</div>
+        <div class="space-item"><div class="space-box" style="width:48px;height:48px;"></div>48px</div>
+        <div class="space-item"><div class="space-box" style="width:64px;height:64px;"></div>64px</div>
+      </div>
+      <div class="radius-row">
+        <div class="radius-box" style="border-radius:4px;">small · 4px</div>
+        <div class="radius-box" style="border-radius:8px;">medium · 8px</div>
+        <div class="radius-box" style="border-radius:14px;">large · 14px</div>
+        <div class="radius-box" style="border-radius:9999px;">full · 9999px</div>
+      </div>
+    </section>
+
+    <section class="context">
+      <h2>Brand in Context</h2>
+      <div class="mock-grid">
+        <article class="mock-card">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--secondary);font-weight:600;">PREFLIGHT PASS</span>
+          <h3 style="margin:6px 0 8px;">Light Drafting Sheet</h3>
+          <p style="margin:0;color:var(--muted);font-size:14px;">High-contrast Forge Copper CTAs and Caliper Teal pass states on warm drafting vellum.</p>
+          <div class="btn-row">
+            <a class="btn prim" href="#top">Quickstart</a>
+            <a class="btn sec" href="#top">View Specs</a>
+          </div>
+        </article>
+        <article class="mock-card dark">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--secondary-dark);font-weight:600;">PREFLIGHT PASS</span>
+          <h3 style="margin:6px 0 8px;">Dark Cast-Iron Bench</h3>
+          <p style="margin:0;color:#A6AFBC;font-size:14px;">Molten Filament orange and Blueprint Cyan stay crisp (&gt;8:1) on cast-iron panels.</p>
+          <div class="btn-row">
+            <a class="btn dark-prim" href="#top">Quickstart</a>
+            <a class="btn dark-sec" href="#top">View Specs</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
