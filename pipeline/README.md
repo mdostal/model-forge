@@ -55,6 +55,12 @@ No `measurements.yaml` exists yet for `projects/furniture-brackets/` — its
 `NOTES.md` measurement table is still blank. That's Milestone 0 (calipers on
 the real part), still open.
 
+**Output convention:** `--output` is caller-specified, not defaulted by the
+tool. Point it at the *project's* output folder
+(`projects/furniture-brackets/output/`), never at a path under `pipeline/`:
+`pipeline/*/output/` is scratch space for the tool itself, not where
+printable deliverables live.
+
 ## Before printing: print-check, slice-check, preflight
 
 Three Python tools catch mistakes before anything reaches the printer. Each tool's README explains its checks.

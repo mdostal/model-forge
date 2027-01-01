@@ -37,7 +37,7 @@
 
 | Component | Path | What It Does |
 |---|---|---|
-| **`lib/model-forge`** | [`lib/model-forge/panel.scad`](lib/model-forge/panel.scad) | Native OpenSCAD library (`panel_with_cutouts()`, `panel_segments()`), installed with `scripts/install-openscad-lib.sh`. |
+| **`lib/model-forge`** | [`lib/model-forge/`](lib/model-forge/) | Native OpenSCAD library, installed with `scripts/install-openscad-lib.sh`: panels (`panel_with_cutouts()`, `panel_segments()`), plus draft modules for trays, grates, dovetail joints, racks, boards, baking sheets and post clips. |
 | **`measurement-intake`** | [`pipeline/measurement-intake/`](pipeline/measurement-intake/) | Reads caliper `measurements.yaml`, applies the 1.75&times; PLA strength bump for metal replacements (skipped for PETG), and enforces safe fillet radii. |
 | **`bracket-gen`** | [`pipeline/bracket-gen/`](pipeline/bracket-gen/) | Parametric OpenSCAD L-bracket generator with countersunk holes and slotted mounts. |
 | **`panel-gen`** | [`pipeline/panel-gen/`](pipeline/panel-gen/) | Converts inches or millimeters and splits oversized cutout panels into bed-sized STL segments (`bed_max_mm`, default 250 mm). |
@@ -64,6 +64,16 @@ node measurement-intake/src/index.js ../projects/furniture-brackets/measurements
 # Run the model preflight gate (add a sliced plate.gcode.3mf to also audit bed, bounds and stale STLs)
 python3 preflight/preflight.py --checks ../projects/bunk-accessories/checks.yaml
 ```
+
+## Reference Guides
+
+Check these before re-deriving something already worked out:
+
+- [`docs/photo-to-3d.md`](docs/photo-to-3d.md): reverse-engineering workflow, CAD vs. photogrammetry
+- [`docs/drone-to-model.md`](docs/drone-to-model.md): drone or floor plan to a 3D house model
+- [`docs/dovetail-strength-guide.md`](docs/dovetail-strength-guide.md): dovetail and joint failure modes, shear math, why several small joints beat one big one
+- [`docs/customizing-templates.md`](docs/customizing-templates.md): opening a template's OpenSCAD Customizer, reading range hints, batch renders from the CLI
+- [`docs/print-materials-guide.md`](docs/print-materials-guide.md): material choice for strength, offgassing and ventilation, turning print waste into filament
 
 ## Shipped Parametric Projects
 
