@@ -1,0 +1,116 @@
+/* Generated from .pHive/brand/tokens.json — W3C Design Tokens for model-forge */
+:root {
+  --mf-color-primary: #B83B0B;
+  --mf-color-primary-dark: #FB923C;
+  --mf-color-secondary: #0F766E;
+  --mf-color-secondary-dark: #2DD4BF;
+  --mf-color-neutral: #1E242B;
+  --mf-color-neutral-muted: #4B5563;
+  --mf-color-surface: #FAF8F5;
+  --mf-color-surface-elevated: #FFFFFF;
+  --mf-color-surface-dark: #111317;
+  --mf-color-surface-dark-elevated: #1B1F27;
+  --mf-color-border-light: #DDD6CC;
+  --mf-color-border-dark: #364050;
+  --mf-color-ink-dark: #F3F1ED;
+  --mf-color-ink-dark-muted: #A6AFBC;
+  --mf-typography-font-heading: "Space Grotesk";
+  --mf-typography-font-body: "IBM Plex Sans";
+  --mf-typography-font-mono: "JetBrains Mono";
+  --mf-typography-scale-xs: 12px;
+  --mf-typography-scale-sm: 14px;
+  --mf-typography-scale-base: 16px;
+  --mf-typography-scale-lg: 20px;
+  --mf-typography-scale-xl: 24px;
+  --mf-typography-scale-2xl: 32px;
+  --mf-typography-scale-3xl: 44px;
+  --mf-spacing-1: 4px;
+  --mf-spacing-2: 8px;
+  --mf-spacing-3: 12px;
+  --mf-spacing-4: 16px;
+  --mf-spacing-6: 24px;
+  --mf-spacing-8: 32px;
+  --mf-spacing-12: 48px;
+  --mf-spacing-16: 64px;
+  --mf-border-radius-small: 4px;
+  --mf-border-radius-medium: 8px;
+  --mf-border-radius-large: 14px;
+  --mf-border-radius-full: 9999px;
+
+  /* Motion tokens (motion-kit vocabulary) */
+  --mk-fast: 160ms;
+  --mk-base: 240ms;
+  --mk-slow: 460ms;
+  --mk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --mk-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Semantic Light Theme (Drafting Vellum) */
+  --bg: var(--mf-color-surface);
+  --bg-elevated: var(--mf-color-surface-elevated);
+  --bg-subtle: #F2EDE6;
+  --ink: var(--mf-color-neutral);
+  --ink-muted: var(--mf-color-neutral-muted);
+  --accent: var(--mf-color-primary);
+  --accent-hover: #962E07;
+  --accent-ink: #FFFFFF;
+  --accent-tint: #FDF1EB;
+  --secondary: var(--mf-color-secondary);
+  --secondary-tint: #E6F4F2;
+  --border: var(--mf-color-border-light);
+  --border-strong: #BDB2A2;
+  --code-bg: #F3EFE9;
+  --code-ink: #1E242B;
+  --shadow-sm: 0 1px 2px rgba(30, 36, 43, 0.06);
+  --shadow-md: 0 8px 24px rgba(30, 36, 43, 0.08);
+  --ring: var(--mf-color-primary);
+  --grid-line: rgba(30, 36, 43, 0.045);
+  --font-heading: var(--mf-typography-font-heading), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: var(--mf-typography-font-body), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: var(--mf-typography-font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root[data-theme='dark'] {
+  --bg: var(--mf-color-surface-dark);
+  --bg-elevated: var(--mf-color-surface-dark-elevated);
+  --bg-subtle: #151922;
+  --ink: var(--mf-color-ink-dark);
+  --ink-muted: var(--mf-color-ink-dark-muted);
+  --accent: var(--mf-color-primary-dark);
+  --accent-hover: #FDBA74;
+  --accent-ink: #111317;
+  --accent-tint: rgba(251, 146, 60, 0.16);
+  --secondary: var(--mf-color-secondary-dark);
+  --secondary-tint: rgba(45, 212, 191, 0.14);
+  --border: var(--mf-color-border-dark);
+  --border-strong: #4F5B6E;
+  --code-bg: #0D1015;
+  --code-ink: #E8ECF2;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.42);
+  --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.5);
+  --ring: var(--mf-color-primary-dark);
+  --grid-line: rgba(243, 241, 237, 0.035);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: var(--mf-color-surface-dark);
+    --bg-elevated: var(--mf-color-surface-dark-elevated);
+    --bg-subtle: #151922;
+    --ink: var(--mf-color-ink-dark);
+    --ink-muted: var(--mf-color-ink-dark-muted);
+    --accent: var(--mf-color-primary-dark);
+    --accent-hover: #FDBA74;
+    --accent-ink: #111317;
+    --accent-tint: rgba(251, 146, 60, 0.16);
+    --secondary: var(--mf-color-secondary-dark);
+    --secondary-tint: rgba(45, 212, 191, 0.14);
+    --border: var(--mf-color-border-dark);
+    --border-strong: #4F5B6E;
+    --code-bg: #0D1015;
+    --code-ink: #E8ECF2;
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.42);
+    --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.5);
+    --ring: var(--mf-color-primary-dark);
+    --grid-line: rgba(243, 241, 237, 0.035);
+  }
+}
