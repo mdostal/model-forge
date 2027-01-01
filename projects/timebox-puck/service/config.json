@@ -1,0 +1,9 @@
+{
+  "categories": {
+    "deep_work": { "label": "Deep Work", "color": "#3a6ea5" },
+    "calls": { "label": "Calls / Apps", "color": "#c08a2e" },
+    "admin": { "label": "Admin / Move", "color": "#7d7566" },
+    "clarabel": { "label": "Clarabel", "color": "#3f8256" },
+    "health": { "label": "Health / Drone", "color": "#2f8f8a" }
+  }
+}
