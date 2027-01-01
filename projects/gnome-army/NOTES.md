@@ -9,7 +9,7 @@
 
 - `gnome-scratch.scad` is the current base. It's built from scratch with hull-chained spheres, and every proportion is a parameter. v1 was rated "pretty freaking solid."
 - `gen_beard_strands.py` rebuilds the beard strand table. Re-run it if the beard lobes change.
-- `gnome-v1-step1-eyes.scad` / `gnome-v1-step2-base-cavity.scad` are the older route: a Meshy mesh imported and then carved. Superseded by gnome-scratch, but kept for reference.
+- `gnome-v1-step1-eyes.scad` / `gnome-v1-step2-base-cavity.scad` are the older route: a Meshy mesh imported and then carved. Superseded by gnome-scratch, but kept for reference. They do not render from this repo: step 1 imports the Meshy mesh from a local Downloads path, and step 2 imports step 1's STL output, neither of which is committed.
 
 ## Next steps for the indoor security gnome
 
