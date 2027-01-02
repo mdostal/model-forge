@@ -1,0 +1,6 @@
+# FlexiSpot E6 frame — caliper numbers only. Empty = not measured yet.
+desk: FlexiSpot E6 (per desk-gear memory 2026-10-16; confirm from the frame label)
+slot_width_mm:        # width available along the rail where the clip sits
+flange_thick_mm:      # thickness of the lip the stock net hooks onto
+hook_depth_mm:        # how far back the hook needs to reach
+cradle_width_mm:      # optional: how fat the cable bundle is
