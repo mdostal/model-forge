@@ -1,0 +1,87 @@
+id: capture-comparison
+epic: scan-clean-milestone-2
+title: Compare real Prado captures, catalog real mesh defects, pick canonical input
+status: planned
+methodology: classic
+depends_on: []
+
+description: |
+  A research/inspection pass over the real Prado drone captures already on disk: "first try"
+  (raw, unprocessed footage), flight2 v1 (nadir-grid-only ODM run), and flight2 v2 (nadir + oblique
+  orbit, currently shipped in drone-hub). Open and visually inspect the v1 and v2 meshes for real,
+  reported defects (torn/gapped roof section, noisy/blobby foliage with gaps, dark occlusion holes
+  in shadowed/ground areas) rather than re-quoting secondhand notes, and produce a written defect
+  catalog that grounds scan-clean's acceptance criteria in what's actually wrong, not a guess. Pick
+  the canonical file scan-clean will be validated against for real.
+
+acceptance_criteria:
+  - "Given the v1 and v2 Prado meshes, when inspected in a 3D tool (trimesh's built-in viewer or equivalent), then a written defect catalog names each real defect found, its rough mesh-space location, and which capture(s) it appears in"
+  - "Given drone-hub ships model.glb as Draco-compressed (extensionsRequired: KHR_draco_mesh_compression, confirmed this session), when picking the canonical input, then the uncompressed ODM .obj+.mtl+textures (odm-full-output/odm_texturing/) is selected instead, with the reason documented"
+  - "Given the 'first try' capture has no corresponding ODM output anywhere on disk, when cataloging it, then it's recorded as raw/unprocessed (not a third comparable mesh) rather than silently skipped"
+  - "Given the comparison is done, when handed to the scan-clean story, then it names one specific file path as the real validation input, not just 'the Prado mesh'"
+
+steps:
+  - id: research
+    description: Inventory every Prado-related capture directory (~/Desktop/drone - prado/first try/, ~/Desktop/drone-jobs/2026-08-08_prado_flight2/05_ortho/{v1,v2}/) and confirm what processing stage each is actually at (raw footage vs ODM output vs drone-hub-consumed sample).
+    agent: researcher
+  - id: inspect
+    description: Load v1's and v2's meshes (trimesh) and visually/programmatically inspect for holes (trimesh.repair.broken_faces / is_watertight), noisy regions, and degenerate geometry; cross-check against the user's reported defects (torn roof, foliage gaps, ground occlusion holes).
+    agent: researcher
+    depends_on: [research]
+  - id: document
+    description: Write the defect catalog (docs/ note or story-context file) naming each defect, which capture(s) show it, and the chosen canonical input path + rationale.
+    agent: technical-writer
+    depends_on: [inspect]
+  - id: review
+    description: Confirm the catalog is grounded in actual inspection output (not assumption) and that the canonical-input choice sidesteps the Draco blocker as intended.
+    agent: reviewer
+    depends_on: [document]
+  - id: integrate
+    description: Commit and push to feature branch.
+    agent: developer
+    depends_on: [review]
+
+context:
+  codebase: /Users/mdostal/Documents/work/model-forge
+  tech_stack: { languages: [python], frameworks: [] }
+  key_files:
+    - path: ../drone-hub/docs/property-voxel-pipeline-requirements.md
+      purpose: Already documents the Draco-decode blocker and the real ODM run this story validates against (read-only reference, different repo)
+    - path: ../drone-hub/pipeline/README.md
+      purpose: Documents the real ODM-output -> ModelDef mapping convention this story's chosen input file follows
+
+files_to_modify:
+  - file: projects/prado-house-model/capture-comparison.md (new)
+    change: Written defect catalog + canonical-input decision
+  - file: projects/prado-house-model/NOTES.md (new)
+    change: Project scaffold, matching furniture-brackets/NOTES.md's convention, for this new organic-lane project
+
+design_decisions:
+  - decision: Canonical input is the uncompressed ODM .obj+.mtl+textures, not drone-hub's shipped Draco .glb
+    rationale: Sidesteps the already-documented, still-unsolved Draco-decode blocker entirely rather than requiring a decoder as a prerequisite; the uncompressed OBJ already exists on disk from the same ODM run
+  - decision: Treat "first try" as unprocessed raw footage, not a third comparable capture
+    rationale: No ODM output exists for it anywhere on disk; comparing it would require running a full photogrammetry pipeline first, which is out of scope for a comparison story
+
+cross_cutting:
+  - concern: documentation
+    action: "ROADMAP.md's Milestone 2 first bullet (tool evaluation) gets a note pointing at this story's findings once done"
+  - concern: model-provenance
+    action: "capture-comparison.md records exactly which real capture/file feeds every downstream story, so the eventual print-ready model's lineage back to a specific drone flight is traceable"
+
+risks:
+  - severity: low
+    description: Visual defect inspection without a proper 3D viewer (Blender not installed) may miss subtler defects than trimesh's own basic viewer surfaces
+    mitigation: Use trimesh's programmatic checks (is_watertight, broken_faces, euler_number) as a quantitative backstop to visual inspection, not visual inspection alone
+
+references:
+  - path: ../drone-hub/public/model3d-samples/prado/model.glb
+    relevant_excerpt: |
+      glTF JSON chunk: extensionsUsed=['KHR_draco_mesh_compression'],
+      extensionsRequired=['KHR_draco_mesh_compression'] (confirmed by direct
+      byte-level inspection this session) — this is the file to NOT use as
+      scan-clean's input.
+  - path: ~/Desktop/drone-jobs/2026-08-08_prado_flight2/README.md
+    relevant_excerpt: |
+      "Nadir photogrammetry grid... Camera confirmed nadir; footprint > lot
+      width -> full coverage -> ortho-viable (the big tree is the only rough
+      spot -- canopy occlusion)."

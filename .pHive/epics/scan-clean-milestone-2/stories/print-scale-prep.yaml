@@ -1,0 +1,83 @@
+id: print-scale-prep
+epic: scan-clean-milestone-2
+title: Scale + manifold-check the cleaned model toward a print-ready miniature
+status: planned
+methodology: classic
+depends_on: [scan-clean]
+
+description: |
+  Takes scan-clean's cleaned, watertight STL (real-world scale, meters, per ODM's georeferenced
+  output convention) and produces a scaled-down, print-checked STL at a chosen miniature ratio
+  (e.g. 1:100), runnable standalone against the exterior shell alone so it does not need to wait on
+  floor-plan-fusion. Confirms the result is still manifold/watertight after scaling (scaling itself
+  shouldn't break it, but re-checking is cheap and catches regressions) and reports basic
+  print-sanity numbers (bounding box in mm at the target scale, wall thickness where measurable).
+  Lightly sets up — without fully designing — the later north-star AMS2 multi-color/removable-roof
+  print: where the source mesh has separable material groups (ODM's per-material OBJ groups, or a
+  roof plane identifiable from the fused model), keep that separation in the output rather than
+  flattening to one solid, so a later "make the roof liftable" pass has something to work with.
+
+acceptance_criteria:
+  - "Given scan-clean's cleaned Prado STL and a target scale ratio, when print-scale-prep runs, then the output's bounding box matches the input's scaled by that ratio (within floating-point tolerance)"
+  - "Given the scaled output, when re-checked, then it is still is_watertight if the input was, and the report says so explicitly (not assumed)"
+  - "Given the input mesh has multiple named material/geometry groups (as ODM's OBJ output does), when print-scale-prep runs, then those groupings are preserved in the output rather than merged into one undifferentiated mesh, where the output format supports it"
+  - "Given no floor-plan-fusion output exists yet, when print-scale-prep is run against scan-clean's exterior-only output, then it still produces a valid scaled result (no hard dependency on fusion)"
+
+steps:
+  - id: research
+    description: Confirm the real-world scale of the ODM output (docs/property-voxel-pipeline-requirements.md / pipeline/README.md both treat ODM georeferenced output as real-world meters — verify against odm_georeferencing/coords.txt or the report.pdf stats for the actual Prado run) so the scale ratio math starts from a confirmed baseline, not an assumption.
+    agent: researcher
+  - id: implement
+    description: "Write the scale-and-check step (trimesh: apply_scale + is_watertight re-check + bounding-box report), with material-group preservation on export where the input format carries groups."
+    agent: developer
+    depends_on: [research]
+  - id: test
+    description: Unit test scale math against known bounding boxes; test the watertight re-check on both a watertight and a deliberately-broken input; test standalone operation without a fusion output present.
+    agent: tester
+    depends_on: [implement]
+  - id: review
+    description: Review that the scale factor is never silently wrong (e.g. confusing real-world meters with model-space units) and that the report clearly states the assumed baseline scale and its source.
+    agent: reviewer
+    depends_on: [test]
+  - id: integrate
+    description: Commit and push to feature branch.
+    agent: developer
+    depends_on: [review]
+
+context:
+  codebase: /Users/mdostal/Documents/work/model-forge
+  tech_stack: { languages: [python], frameworks: [trimesh] }
+  key_files:
+    - path: ../drone-hub/pipeline/README.md
+      purpose: "Documents the ODM real-world-meters convention this story's scale math depends on (ModelDef's unitsPerMeter note): 'ODM output IS in real-world meters by construction... very likely become unitsPerMeter: 1 once verified'"
+
+files_to_modify:
+  - file: pipeline/scan-clean/scan_clean/scale.py (new)
+    change: apply_scale + watertight re-check + bounding-box/material-group report
+
+design_decisions:
+  - decision: Runs standalone against scan-clean's output, not hard-wired to floor-plan-fusion's output
+    rationale: Per the corrected scope and the design-discussion's dependency note, this story must deliver value even while floor-plan-fusion is blocked on the pending floor-plan input
+  - decision: Preserve material/geometry groups through scaling rather than merging to one solid
+    rationale: Directly serves the user's stated north-star context (removable roof for a multi-color AMS2 print) without committing this epic to designing that print — a light, low-cost hook for later work, not new scope
+
+cross_cutting:
+  - concern: documentation
+    action: "Confirms and documents ODM's real-world-meters assumption for the first time with a real verified source (report.pdf/coords.txt), resolving the 'very likely... but not verified' hedge in drone-hub's own pipeline/README.md"
+  - concern: model-provenance
+    action: "Report records the assumed baseline scale and its source file, so anyone using the final miniature STL knows exactly what real-world ratio it represents"
+
+risks:
+  - severity: medium
+    description: If ODM's output scale assumption (real-world meters) turns out wrong or unverifiable for this specific Prado run, every downstream scale ratio is wrong
+    mitigation: research step explicitly verifies against the real run's own coords.txt/report.pdf rather than trusting the general ODM convention blindly
+  - severity: low
+    description: Not every mesh format preserves material groups equally well (STL has none; OBJ/glTF do) — "print-ready" often implies STL, which would lose this grouping
+    mitigation: Report clearly states when the chosen output format drops grouping, and recommends OBJ/glTF as an intermediate artifact to keep alongside the STL if the roof-separation use case matters later
+
+references:
+  - path: ../drone-hub/pipeline/README.md
+    relevant_excerpt: |
+      "unitsPerMeter: left unset until ODM's real output scale is confirmed...
+      ODM's georeferenced output IS in real-world meters by construction...
+      but that verification needs a real ODM run to confirm against."
