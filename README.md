@@ -69,6 +69,8 @@ python3 preflight/preflight.py --checks ../projects/bunk-accessories/checks.yaml
 
 Check these before re-deriving something already worked out:
 
+- [`knowledge-base/`](knowledge-base/): cited slicer forks and overhang-printing research migrated from DT Forge
+
 - [`docs/photo-to-3d.md`](docs/photo-to-3d.md): reverse-engineering workflow, CAD vs. photogrammetry
 - [`docs/drone-to-model.md`](docs/drone-to-model.md): drone or floor plan to a 3D house model
 - [`docs/dovetail-strength-guide.md`](docs/dovetail-strength-guide.md): dovetail and joint failure modes, shear math, why several small joints beat one big one
